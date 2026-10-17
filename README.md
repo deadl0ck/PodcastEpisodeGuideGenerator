@@ -390,7 +390,7 @@ python check_new_episodes.py --podcasts ra,10p # limit to some podcasts
 - `check_new.sh` is the cron wrapper (lock file, appends to `.cache/_STATE/check.log`, always passes `--upload`). Twice a day:
 
 ```cron
-0 9,18 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
+30 7,17 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
 ```
 
 Suggested rollout: run without `--upload` for a few days and check the PDFs, then enable the cron job.

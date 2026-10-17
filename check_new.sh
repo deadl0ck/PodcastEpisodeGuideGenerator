@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cron entry point: check for new episodes, generate guides and upload them.
-# Example crontab (twice a day):  0 9,18 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
+# Example crontab (twice a day):  30 7,17 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 mkdir -p .cache/_STATE
