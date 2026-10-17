@@ -393,6 +393,8 @@ python check_new_episodes.py --podcasts ra,10p # limit to some podcasts
 30 7,17 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
 ```
 
+> **Managed by [crontab-ui](../crontab-ui)** (<http://192.168.1.182:8420>) as the job "Podcast guide new-episode check". Change the schedule there, not with `crontab -e` (the next UI Save would overwrite a hand edit).
+
 Suggested rollout: run without `--upload` for a few days and check the PDFs, then enable the cron job.
 
 ## Project Structure
