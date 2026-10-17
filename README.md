@@ -245,6 +245,8 @@ How to get the values:
 - `PODBEAN_RSS_FEED`: Use the RSS feed URL (already provided in the example).
 - `REDDIT_*`: Create a Reddit app at https://www.reddit.com/prefs/apps and choose `script`.
 
+**Headless / revoked token:** run `python scripts/rgds_login.py` from the repo root (no browser or SSH tunnel needed on the machine). Open the printed URL on any device, click Agree, copy the full address of the failed `127.0.0.1` page, paste it back; it saves `.cache/RGDS/auth.json`. To reset first: `rm .cache/RGDS/auth.json` and blank `RGDS_REFRESH_TOKEN` in `.env`.
+
 RGDS Spotify bootstrap notes:
 1. Create a Spotify app in the Spotify Developer Dashboard.
 2. Add your redirect URI (for example `http://127.0.0.1:8888/callback`) to the app settings.
