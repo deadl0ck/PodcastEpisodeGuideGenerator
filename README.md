@@ -23,6 +23,7 @@ Each run produces:
 - [Running](#running)
 - [Utility Scripts](#utility-scripts)
 - [Unified Multi-Podcast Run](#unified-multi-podcast-run)
+- [Automatic New-Episode Check](#automatic-new-episode-check)
 - [Project Structure](#project-structure)
 - [Logging](#logging)
 - [Image Cache](#image-cache)
@@ -362,12 +363,43 @@ python run_guides.py --podcasts all --continue-on-error
 
 ---
 
+## Automatic New-Episode Check
+
+`check_new_episodes.py` probes each source for its latest episode and, when it differs from the last one processed, regenerates that podcast's guide and (optionally) uploads it.
+
+| Podcast | Probe |
+|---------|-------|
+| TWIR, ZTTP, 10P | Newest entry of the Podbean / site RSS feed |
+| RA | First episode link on the first category page |
+| RGDS | Newest episode ID from the Spotify API (needs a stored refresh token; it never opens a browser) |
+
+```bash
+python check_new_episodes.py --init            # one-off: mark current latest episodes as already seen
+python check_new_episodes.py --check-only      # report what is new, change nothing
+python check_new_episodes.py                   # generate guides for anything new (dry run, no upload)
+python check_new_episodes.py --upload          # also run ../PodcastPDFUploader/upload_and_purge.py
+python check_new_episodes.py --podcasts ra,10p # limit to some podcasts
+```
+
+- State is kept in `.cache/_STATE/last_seen.json`. A podcast is only marked seen after generation (and upload, with `--upload`) succeeded, so failures retry on the next run.
+- One broken source does not stop the others; the exit code is non-zero if anything failed.
+- The uploader (separate private repo) is found at `../PodcastPDFUploader`, or set `PDF_UPLOADER_DIR`. It uses its own `.venv`.
+- `check_new.sh` is the cron wrapper (lock file, appends to `.cache/_STATE/check.log`, always passes `--upload`). Twice a day:
+
+```cron
+0 9,18 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
+```
+
+Suggested rollout: `--init`, then run without `--upload` for a few days and check the PDFs, then enable the cron job.
+
 ## Project Structure
 
 ```
 .
 ├── run_guides.py            # Unified entry point for TWIR, ZTTP, RA, 10P, and RGDS guide generation
 ├── data_retriever.py        # Fetches episodes from YouTube API and Podbean RSS feed
+├── check_new_episodes.py    # Cron-friendly new-episode detector (generate + upload)
+├── check_new.sh             # Cron wrapper for the above
 ├── cache_paths.py           # Centralized cache locations under .cache/<PROVIDER>
 ├── env_var_utils.py         # Loads and validates environment variables from .env
 ├── .env.example             # Safe starter template for local configuration
