@@ -2,10 +2,11 @@
 
 Intended to run from cron a couple of times a day. For every selected podcast:
   1. A light probe fetches the identity of the latest episode (RSS / first scrape page / Spotify).
-  2. If it differs from the last published one (stored in .cache/_STATE/last_seen.json), the guide is
+  2. If nothing is stored yet, the current latest is recorded as the baseline (nothing generated).
+  3. If it differs from the last published one (stored in .cache/_STATE/last_seen.json), the guide is
      regenerated via run_guides.py.
-  3. With --upload, ../PodcastPDFUploader/upload_and_purge.py is run for that podcast.
-  4. The "last seen" value is only saved after every requested step succeeded, so failures retry next run.
+  4. With --upload, ../PodcastPDFUploader/upload_and_purge.py is run for that podcast.
+  5. The "last seen" value is only saved after every requested step succeeded, so failures retry next run.
 """
 from __future__ import annotations
 
@@ -169,6 +170,11 @@ def main() -> int:
         if args.init:
             state[key] = latest
             logger.info("[%s] recorded %s", key, latest)
+        elif key not in state:
+            # First time we see this podcast: treat the current latest as already published.
+            state[key] = latest
+            _save_state(state)
+            logger.info("[%s] no stored episode; recorded %s as baseline", key, latest)
         elif state.get(key) == latest:
             logger.info("[%s] no new episode", key)
         elif args.check_only:

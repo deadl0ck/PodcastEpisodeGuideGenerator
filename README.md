@@ -374,13 +374,14 @@ python run_guides.py --podcasts all --continue-on-error
 | RGDS | Newest episode ID from the Spotify API (needs a stored refresh token; it never opens a browser) |
 
 ```bash
-python check_new_episodes.py --init            # one-off: mark current latest episodes as already seen
+python check_new_episodes.py --init            # optional: force-reset baselines to the current latest episodes
 python check_new_episodes.py --check-only      # report what is new, change nothing
 python check_new_episodes.py                   # generate guides for anything new (dry run, no upload)
 python check_new_episodes.py --upload          # also run ../PodcastPDFUploader/upload_and_purge.py
 python check_new_episodes.py --podcasts ra,10p # limit to some podcasts
 ```
 
+- A podcast with no stored value is automatically baselined on its first run (nothing generated); `--init` is only needed to reset.
 - State is kept in `.cache/_STATE/last_seen.json`. A podcast is only marked seen after generation (and upload, with `--upload`) succeeded, so failures retry on the next run.
 - One broken source does not stop the others; the exit code is non-zero if anything failed.
 - The uploader (separate private repo) is found at `../PodcastPDFUploader`, or set `PDF_UPLOADER_DIR`. It uses its own `.venv`.
@@ -390,7 +391,7 @@ python check_new_episodes.py --podcasts ra,10p # limit to some podcasts
 0 9,18 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
 ```
 
-Suggested rollout: `--init`, then run without `--upload` for a few days and check the PDFs, then enable the cron job.
+Suggested rollout: run without `--upload` for a few days and check the PDFs, then enable the cron job.
 
 ## Project Structure
 
