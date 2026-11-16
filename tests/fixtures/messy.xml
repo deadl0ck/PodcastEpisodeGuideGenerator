@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>Messy &amp; “Smart” Show</title>
+  <link>https://example.com/</link>
+  <item><title>Ep 3: Third</title><guid>g3</guid><pubDate>Mon, 03 Mar 2025 10:00:00 GMT</pubDate>
+    <description>&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;br/&gt;line two&lt;/p&gt;&lt;script&gt;evil()&lt;/script&gt;&lt;ul&gt;&lt;li&gt;one&lt;/li&gt;&lt;li&gt;two&lt;/li&gt;&lt;/ul&gt;</description>
+    <itunes:duration>3725</itunes:duration><enclosure url="https://example.com/3.mp3" type="audio/mpeg" length="1"/></item>
+  <item><title>Ep 2: Second</title><guid>g2</guid><pubDate>not a date</pubDate><description></description>
+    <itunes:duration>12:34</itunes:duration></item>
+  <item><guid>g1</guid><pubDate>Sat, 01 Feb 2025 10:00:00 GMT</pubDate><itunes:duration>bogus</itunes:duration></item>
+</channel></rss>
