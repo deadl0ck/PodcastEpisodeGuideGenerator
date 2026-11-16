@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -85,6 +86,9 @@ def build_guide(feed_url: str, options: GuideOptions, parsed: ParsedFeed | None 
         episodes = sorted(episodes, key=lambda e: e.published.timestamp() if e.published else 0,
                           reverse=True)[:options.limit]
     sections, strategy = build_sections(episodes, options.chunk_size, options.newest_first)
+    # A link repeated across many episodes is the show's homepage, not an episode page.
+    link_counts = Counter(e.link for e in episodes if e.link)
+    shared = {link for link, n in link_counts.items() if n > max(2, len(episodes) // 2)}
 
     out = Path(options.out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -102,7 +106,7 @@ def build_guide(feed_url: str, options: GuideOptions, parsed: ParsedFeed | None 
                 _write_section_page(writer, section, s_idx)
             for ep in section.episodes:
                 index += 1
-                _write_episode(writer, ep, f"ep-{index}", info.image_url, len(sections) > 1)
+                _write_episode(writer, ep, f"ep-{index}", info.image_url, len(sections) > 1, shared, site)
         writer.save_and_close_pdf()
     finally:
         writer.cleanup()
@@ -199,7 +203,8 @@ def _write_section_page(w: GenericPDFWriter, section: Section, s_idx: int) -> No
     w.new_page()
 
 
-def _write_episode(w: GenericPDFWriter, ep: FeedEpisode, key: str, show_image: str, nested: bool) -> None:
+def _write_episode(w: GenericPDFWriter, ep: FeedEpisode, key: str, show_image: str, nested: bool,
+                   shared_links: set[str], show_site: str) -> None:
     w.add_outline(w.ellipsize(_toc_label(ep), "Helvetica", 10, 400), key, level=1 if nested else 0)
     width = PAGE_W - 2 * MARGIN
     y = PAGE_H - MARGIN - 8
@@ -232,11 +237,18 @@ def _write_episode(w: GenericPDFWriter, ep: FeedEpisode, key: str, show_image: s
         y -= LINE_H if line else LINE_H * 0.5
     if truncated:
         w.text_at("... (continues on the episode page)", MARGIN, y, "Helvetica-Oblique", BODY_SIZE, SUBTLE)
-    target = ep.link or ep.audio_url
-    if target.startswith("http"):
-        label = "Open episode page" if ep.link else "Open audio"
-        w.text_at(label, MARGIN, MARGIN + 8, "Helvetica-Bold", 11, w.accent)
-        w.link_rect(target, MARGIN, MARGIN + 8, w.canvas.stringWidth(label, "Helvetica-Bold", 11), 12)
+    buttons: list[tuple[str, str]] = []
+    if ep.audio_url.startswith("http"):
+        buttons.append(("Listen to this episode", ep.audio_url))
+    if ep.link.startswith("http"):
+        buttons.append(("Show website" if ep.link in shared_links else "Episode page", ep.link))
+    elif show_site.startswith("http") and not buttons:
+        buttons.append(("Show website", show_site))
+    if buttons:
+        gap = 12
+        bw = (width - gap * (len(buttons) - 1)) / len(buttons)
+        for i, (label, url) in enumerate(buttons):
+            w.button(label, MARGIN + i * (bw + gap), MARGIN + 4, bw, 26, url)
     w.text_at("[Jump to TOC]", PAGE_W - MARGIN - 62, MARGIN - 18, "Helvetica", 9, SUBTLE)
     w.link_rect("TOC", PAGE_W - MARGIN - 62, MARGIN - 18, 62, 10)
     w.new_page()

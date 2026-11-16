@@ -172,6 +172,15 @@ class GenericPDFWriter(BasePDFWriter):
         self.canvas.bookmarkPage(key)
         self.canvas.addOutlineEntry(title, key, level=level, closed=level == 0)
 
+    def button(self, label: str, x: float, y: float, w: float, h: float, url: str) -> None:
+        """Filled accent button with centred white text that links to url."""
+        self.canvas.setFillColor(self.accent)
+        self.canvas.roundRect(x, y, w, h, 5, stroke=0, fill=1)
+        size = self.fit_font_size(label, "Helvetica-Bold", 12, w - 12, minimum=8)
+        tw = self.canvas.stringWidth(label, "Helvetica-Bold", size)
+        self.text_at(label, x + (w - tw) / 2, y + (h - size) / 2 + 2, "Helvetica-Bold", size, colors.white)
+        self.canvas.linkURL(url, (x, y, x + w, y + h), relative=0, thickness=0)
+
     def cleanup(self) -> None:
         import shutil
         shutil.rmtree(self._tmp_dir, ignore_errors=True)
