@@ -10,34 +10,23 @@ import subprocess
 import sys
 from pathlib import Path
 
-from cache_paths import RA_PROVIDER_KEY, RGDS_PROVIDER_KEY, TEN_P_PROVIDER_KEY, TWIR_PROVIDER_KEY, ZTTP_PROVIDER_KEY
-from constants import get_provider_constants
+from constants.registry import SHOWS, get_provider_constants, get_show
 from podcasts.generic.main import add_feed_arguments, run_feed_mode
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent
 CLI_ALL = "all"
-PODCAST_TWIR = TWIR_PROVIDER_KEY.lower()
-PODCAST_ZTTP = ZTTP_PROVIDER_KEY.lower()
-PODCAST_RA = RA_PROVIDER_KEY.lower()
-PODCAST_TENP = TEN_P_PROVIDER_KEY.lower()
-PODCAST_RGDS = RGDS_PROVIDER_KEY.lower()
-SUPPORTED_PODCASTS = (PODCAST_TWIR, PODCAST_ZTTP, PODCAST_RA, PODCAST_TENP, PODCAST_RGDS)
+SUPPORTED_PODCASTS = tuple(show.cli_key for show in SHOWS)
+DEFAULT_PODCAST = SUPPORTED_PODCASTS[0]
 
 
 def _build_command(podcast_key: str) -> list[str]:
     """Return the subprocess command for the selected provider entrypoint."""
-    if podcast_key == PODCAST_TWIR:
-        return [sys.executable, str(WORKSPACE_ROOT / "podcasts" / PODCAST_TWIR / "main.py")]
-    if podcast_key == PODCAST_ZTTP:
-        return [sys.executable, str(WORKSPACE_ROOT / "podcasts" / PODCAST_ZTTP / "main.py")]
-    if podcast_key == PODCAST_RA:
-        return [sys.executable, str(WORKSPACE_ROOT / "podcasts" / PODCAST_RA / "main.py")]
-    if podcast_key == PODCAST_TENP:
-        return [sys.executable, str(WORKSPACE_ROOT / "podcasts" / "tenp" / "main.py")]
-    if podcast_key == PODCAST_RGDS:
-        return [sys.executable, str(WORKSPACE_ROOT / "podcasts" / PODCAST_RGDS / "main.py")]
-    raise ValueError(f"Unsupported podcast key: {podcast_key}")
+    try:
+        show = get_show(podcast_key)
+    except ValueError:
+        raise ValueError(f"Unsupported podcast key: {podcast_key}") from None
+    return [sys.executable, str(WORKSPACE_ROOT / "podcasts" / show.package / "main.py")]
 
 
 def _parse_podcast_selection(raw_value: str) -> list[str]:
@@ -71,12 +60,12 @@ def main() -> int:
     )
     parser.add_argument(
         "--podcasts",
-        default=PODCAST_TWIR,
+        default=DEFAULT_PODCAST,
         help=(
             f"One or more podcast keys, comma-separated. "
             f"Supported: {', '.join(SUPPORTED_PODCASTS)}, {CLI_ALL}. "
             f"Examples: twir  |  twir,zttp  |  ra,10p,rgds  |  all. "
-            f"Default: {PODCAST_TWIR}."
+            f"Default: {DEFAULT_PODCAST}."
         ),
     )
     parser.add_argument(
