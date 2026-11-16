@@ -14,6 +14,7 @@ from cache_paths import get_podcast_image_cache_dir
 from feeds.fetch import fetch_feed_bytes
 from feeds.parse import FeedEpisode, ParsedFeed, parse_feed, to_pdf_text
 from feeds.sections import DEFAULT_CHUNK_SIZE, Section, assign_numbers, build_sections
+from podcasts.common.page_constants import LISTEN_IMAGE, LISTEN_IMAGE_WIDTH, LISTEN_IMAGE_Y
 from podcasts.generic.pdf_writer import MARGIN, PAGE_H, PAGE_W, GenericPDFWriter
 
 logger = logging.getLogger(__name__)
@@ -237,18 +238,17 @@ def _write_episode(w: GenericPDFWriter, ep: FeedEpisode, key: str, show_image: s
         y -= LINE_H if line else LINE_H * 0.5
     if truncated:
         w.text_at("... (continues on the episode page)", MARGIN, y, "Helvetica-Oblique", BODY_SIZE, SUBTLE)
-    buttons: list[tuple[str, str]] = []
-    if ep.audio_url.startswith("http"):
-        buttons.append(("Listen to this episode", ep.audio_url))
+    listen_url = ep.audio_url if ep.audio_url.startswith("http") else (
+        ep.link if ep.link.startswith("http") else show_site if show_site.startswith("http") else "")
+    if listen_url:
+        # Same shared "Listen Now" graphic the existing guides use.
+        try:
+            w.write_listen_image(listen_url, LISTEN_IMAGE, LISTEN_IMAGE_WIDTH, LISTEN_IMAGE_Y)
+        except Exception as exc:
+            logger.warning("Listen image unavailable (%s); using text button", exc)
+            w.button("Listen to this episode", PAGE_W / 2 - 80, MARGIN - 10, 160, 26, listen_url)
     if ep.link.startswith("http"):
-        buttons.append(("Show website" if ep.link in shared_links else "Episode page", ep.link))
-    elif show_site.startswith("http") and not buttons:
-        buttons.append(("Show website", show_site))
-    if buttons:
-        gap = 12
-        bw = (width - gap * (len(buttons) - 1)) / len(buttons)
-        for i, (label, url) in enumerate(buttons):
-            w.button(label, MARGIN + i * (bw + gap), MARGIN + 4, bw, 26, url)
+        w.button("Show website" if ep.link in shared_links else "Episode page", MARGIN, MARGIN - 10, 130, 26, ep.link)
     w.text_at("[Jump to TOC]", PAGE_W - MARGIN - 62, MARGIN - 18, "Helvetica", 9, SUBTLE)
     w.link_rect("TOC", PAGE_W - MARGIN - 62, MARGIN - 18, 62, 10)
     w.new_page()
