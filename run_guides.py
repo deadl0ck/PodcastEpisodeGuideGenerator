@@ -12,6 +12,7 @@ from pathlib import Path
 
 from cache_paths import RA_PROVIDER_KEY, RGDS_PROVIDER_KEY, TEN_P_PROVIDER_KEY, TWIR_PROVIDER_KEY, ZTTP_PROVIDER_KEY
 from constants import get_provider_constants
+from podcasts.generic.main import add_feed_arguments, run_feed_mode
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent
@@ -94,7 +95,12 @@ def main() -> int:
         default=5,
         help="Number of episodes to process when --test is enabled.",
     )
+    add_feed_arguments(parser)
     args = parser.parse_args()
+
+    if args.feed:
+        # Generic mode: any RSS feed, local PDF only (no upload, email or scheduling).
+        return run_feed_mode(args)
 
     try:
         selected = _parse_podcast_selection(args.podcasts)

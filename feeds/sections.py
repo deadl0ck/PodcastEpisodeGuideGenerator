@@ -45,7 +45,7 @@ def assign_numbers(episodes: list[FeedEpisode]) -> str:
 
     parsed: dict[int, int] = {}
     for i, e in enumerate(episodes):
-        match = _TITLE_NUMBER.search(e.title)
+        match = None if e.title.startswith("Untitled episode ") else _TITLE_NUMBER.search(e.title)
         if match:
             parsed[i] = int(match.group(1))
     if len(parsed) >= COVERAGE_THRESHOLD * n and _mostly_unique(list(parsed.values())):
