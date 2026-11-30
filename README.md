@@ -23,6 +23,7 @@ Each run produces:
 - [Running](#running)
 - [Utility Scripts](#utility-scripts)
 - [Unified Multi-Podcast Run](#unified-multi-podcast-run)
+- [Any Podcast: `--feed` Mode](#any-podcast---feed-mode)
 - [Automatic New-Episode Check](#automatic-new-episode-check)
 - [Project Structure](#project-structure)
 - [Logging](#logging)
@@ -365,6 +366,44 @@ python run_guides.py --podcasts all --continue-on-error
 
 ---
 
+## Any Podcast: `--feed` Mode
+
+Build a magazine-style guide for **any** podcast from its public RSS feed alone. This writes a local PDF only: no upload, email or scheduling, and it is separate from the five configured shows above.
+
+```bash
+python run_guides.py --feed https://example.com/feed.xml --out "My Show.pdf"
+# or directly:
+python -m podcasts.generic.main --feed https://example.com/feed.xml --out "My Show.pdf"
+```
+
+Optional flags:
+
+| Flag | Effect |
+|---|---|
+| `--name "Show Name"` | Override the display name (default: the feed title) |
+| `--accent "#cc3300"` | Accent colour: hex or a colour name (default `#1f4e79`) |
+| `--cover URL` | Cover image (default: the feed's artwork) |
+| `--subtitle "TEXT"` | Cover subtitle (default `EPISODE GUIDE`) |
+| `--chunk-size N` | Episodes per section when a feed has no usable seasons or years (default 50) |
+| `--newest-first` | Newest episodes first (default: oldest first) |
+| `--limit N` | Only the newest N episodes |
+| `--no-bonus` | Skip bonus and trailer episodes |
+
+The run prints a JSON report of what the feed was missing and which fallback was used.
+
+**What each page has:** episode artwork, title, date, duration, season, a cleaned description, the shared "Listen Now" image linking to the episode audio, and an "Episode page" (or "Show website") button. No audio is copied, only linked.
+
+**How messy feeds are handled**
+- **Numbering:** the feed's `itunes:episode` if mostly present and unique, else `Ep N` / `#N` parsed from titles, else position by date.
+- **Sections:** by season, else by year, else chunks of N episodes, else a single section. A season tag used per series (too many tiny seasons) is ignored. Sectioned guides get a divider page per section and a PDF outline.
+- **Descriptions:** HTML is stripped, scripts removed, text normalised for the PDF font and capped at about 1,800 characters.
+- **Artwork:** episode image, then show image, then a generated placeholder. Images are downscaled so 650+ episode feeds stay manageable.
+- **Network:** timeouts, retries with backoff, redirects and a 100 MB size cap.
+
+Images are cached under `.cache/FEED_<show>/images`. Tests (`tests/test_feed_parsing.py`, `tests/test_generic_guide.py`) use saved XML fixtures in `tests/fixtures/`, with no live fetches. The generic code lives in `feeds/` and `podcasts/generic/`, and the five configured shows are listed in `constants/registry.py` (`SHOWS`).
+
+---
+
 ## Automatic New-Episode Check
 
 `check_new_episodes.py` probes each source for its latest episode and, when it differs from the last one processed, regenerates that podcast's guide and (optionally) uploads it.
@@ -390,7 +429,7 @@ python check_new_episodes.py --podcasts ra,10p # limit to some podcasts
 - `check_new.sh` is the cron wrapper (lock file, appends to `.cache/_STATE/check.log`, always passes `--upload`). Twice a day:
 
 ```cron
-30 7,17 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
+30 10,0 * * * /mnt/ssd/git/PodcastEpisodeGuideGenerator/check_new.sh
 ```
 
 > **Managed by [crontab-ui](../crontab-ui)** (<http://192.168.1.182:8420>) as the job "Podcast guide new-episode check". Change the schedule there, not with `crontab -e` (the next UI Save would overwrite a hand edit).
