@@ -14,6 +14,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ import feedparser
 import requests
 from bs4 import BeautifulSoup
 
+from data_retriever import DataRetriever
 from cache_paths import CACHE_ROOT, get_podcast_cache_root
 from env_var_utils import (
     PODBEAN_RSS_FEED,
@@ -31,6 +33,8 @@ from env_var_utils import (
     RGDS_REDIRECT_URI,
     RGDS_REFRESH_TOKEN,
     RGDS_SHOW_ID,
+    YOUTUBE_API_KEY,
+    YOUTUBE_PLAYLIST_ID,
     EnvVarUtils,
 )
 from podcasts.ra.html_utils import HTMLUtils as RAHtmlUtils
@@ -64,7 +68,25 @@ def _probe_twir() -> str:
     feed_url = EnvVarUtils.get_env_var(PODBEAN_RSS_FEED)
     if not feed_url:
         raise RuntimeError("PODBEAN_RSS_FEED not set")
-    return _latest_from_feed(feed_url)
+    guid = _latest_from_feed(feed_url)
+    _require_on_youtube(feed_url)
+    return guid
+
+
+def _norm_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"\s*[-|]?\s*this week in retro\s*\d*\s*$", "", title, flags=re.I).lower()).strip()
+
+
+def _require_on_youtube(feed_url: str) -> None:
+    """TWIR guides need the YouTube video too; RSS can publish first, so wait until the playlist lists it."""
+    feed = feedparser.parse(feed_url)
+    newest = max(feed.entries, key=lambda e: e.get("published_parsed") or (0,))
+    wanted = _norm_title(newest.get("title", ""))
+    items = DataRetriever.get_youtube_playlist_items(
+        EnvVarUtils.get_env_var(YOUTUBE_API_KEY), EnvVarUtils.get_env_var(YOUTUBE_PLAYLIST_ID)
+    )
+    if wanted and not any(wanted in _norm_title(v.title) for v in items.values()):
+        raise RuntimeError(f'Newest RSS episode "{newest.get("title")}" is not on the YouTube playlist yet')
 
 
 def _probe_ra() -> str:

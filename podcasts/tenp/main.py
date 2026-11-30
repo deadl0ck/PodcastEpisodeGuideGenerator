@@ -99,7 +99,7 @@ class TenPGuideMain(BaseGuideMain):
             result = NEXT_MONTHS_GAMES_OVERRIDES[episode.episode_number]
             source = "override"
         else:
-            result = ai.get_next_months_game(episode.summary)
+            result = ai.get_next_months_game(episode.html_content or episode.summary)
             source = "ai"
 
         if ai.is_disabled_for_run and not self._ai_disabled_notice_logged:
@@ -129,6 +129,16 @@ class TenPGuideMain(BaseGuideMain):
 
     def write_feature_list(self, episodes: list[Episode], context: dict) -> None:
         return
+
+
+def _format_duration(raw: str) -> str:
+    """The feed now gives plain seconds (e.g. "4282"); show HH:MM:SS. Other formats pass through."""
+    raw = raw.strip()
+    if not raw.isdigit():
+        return raw
+    hours, rest = divmod(int(raw), 3600)
+    minutes, seconds = divmod(rest, 60)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
 def _extract_mp3_link(entry: object) -> str:
@@ -207,7 +217,7 @@ def load_episodes() -> list[Episode]:
             description=TenPenceUtils.extract_description(item.description),
             published=TenPenceUtils.extract_date_time(item.published),
             summary=getattr(item, "summary", ""),
-            duration=str(getattr(item, "itunes_duration", "")),
+            duration=_format_duration(str(getattr(item, "itunes_duration", ""))),
             mp3=_extract_mp3_link(item),
             html_content=_extract_html_content(item),
             episode_image=image_url,
