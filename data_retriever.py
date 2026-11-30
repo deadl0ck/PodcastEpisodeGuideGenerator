@@ -20,11 +20,19 @@ class DataRetriever:
         items: dict[int, tuple[str, str, str]] = {}
         feed = feedparser.parse(rss_feed_url)
         content = feed.entries
-        for episode in content:
+        # Oldest first, so an RSS title with no number (e.g. "Updating Limited Tech & GTA Origins")
+        # can be numbered as the previous episode + 1.
+        previous_number = -1
+        for episode in sorted(content, key=lambda e: e.get("published_parsed") or (0,)):
+            number = TWIRUtils.extract_episode_number(episode.title)[0]
+            if number < 0 and previous_number > 0:
+                number = previous_number + 1
+            if number > 0:
+                previous_number = number
             parsed_date = datetime.datetime.strptime(episode.published[:-6], '%a, %d %b %Y %H:%M:%S')
             formatted_date = parsed_date.strftime('%a, %d %b %Y %H:%M')
             csv_formatted_date = parsed_date.strftime('%Y-%m-%d')
-            items[TWIRUtils.extract_episode_number(episode.title)[0]] = \
+            items[number] = \
                 episode.links[1].href, formatted_date, csv_formatted_date
         return items
 
