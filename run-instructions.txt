@@ -1,0 +1,2 @@
+source .venv/bin/activate
+python run_guides.py --podcasts twir,zttp,ra,10p,rgds  # any combination, or 'all'
