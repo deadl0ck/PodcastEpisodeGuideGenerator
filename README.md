@@ -30,6 +30,7 @@ Each run produces:
 - [Image Cache](#image-cache)
 - [ZTTP Cover Images](#zttp-cover-images)
 - [Ten Pence AI Extraction](#ten-pence-ai-extraction)
+- [Ten Pence Guide Pages](#ten-pence-guide-pages)
 - [Developer Notes](#developer-notes)
 - [Unit Tests](#unit-tests)
 - [Dependencies](#dependencies)
@@ -585,7 +586,7 @@ Cover images are scraped from [zzap64.co.uk](https://www.zzap64.co.uk/) and cach
 
 ## Ten Pence AI Extraction
 
-Ten Pence uses AI only for next-month-game extraction, and only when there is no override/cached value.
+Ten Pence uses AI only for next-month-game extraction, and only when there is no override/cached value. A regex reads the "Next Show's Game" / "Next Ten Pence League Game" block first, so the AI is rarely needed.
 
 Resolution order per episode:
 1. Existing next-month-game cache value
@@ -601,6 +602,22 @@ Failure handling:
 The run never fails solely because Gemini extraction fails.
 
 ---
+
+## Ten Pence Guide Pages
+
+Besides the episode pages, the 10P guide has:
+- **Game info panel** on each episode page: developer, year, ROM, settings and a screenshot, then next month's game, submission deadline, aired date and duration.
+- **Scores page** after each episode with a table, linked from the contents ("Click here for scores").
+- **League table**, **next month's game**, **ways to play and how to submit** (with a Google Play button for the Sidekick app).
+- **About the podcast and Our Links**, and **Show Links** from every episode's notes (episodes with a "SHOW LINKS" heading).
+
+Data and caches (all under `.cache/10P/`, nothing is fetched twice):
+- `podcasts/tenp/games.json` (committed): per-episode game facts. Extended automatically for new episodes; fix wrong entries by hand. `scripts/build_game_info.py` shows what needs checking.
+- Game list from libretro `MAME.dat`; screenshots from the libretro-thumbnails GitHub repo (`games/`, with 30-day retry markers for misses).
+- Scores are snapshotted from the site's High Scores page (at most every 6 hours, past months frozen). `scripts/backfill_scores_wayback.py` recovers older months from the Wayback Machine (one-off).
+- `adb.arcadeitalia.net` blocks bots and is deliberately not used.
+
+Layout and styling live in `renderers/tenp_design.py`, `tenp_episode_renderer.py` and `tenp_extra_pages_renderer.py`; links parsing is in `podcasts/tenp/links.py`.
 
 ## Developer Notes
 
