@@ -118,7 +118,7 @@ def framed_image(c, path: Path, x: float, y: float, max_w: float, max_h: float,
     return w, h
 
 
-_KEEP_UPPER = {"ROM", "UK", "MAME", "DIP", "CPU", "USA", "NTSC", "PAL"}
+_KEEP_UPPER = {"ROM", "UK", "MAME", "DIP", "CPU", "USA", "NTSC", "PAL", "PDF"}
 
 
 def _lower_shouting(text: str) -> str:

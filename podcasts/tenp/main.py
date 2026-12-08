@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import os
 import pickle
+from pathlib import Path
 
 import feedparser
 
@@ -19,7 +20,9 @@ from podcasts.common.page_constants import (
 from podcasts.common.runtime import configure_logging, get_test_run_settings, initialize_provider_runtime
 from podcasts.tenp.basic_ai import BasicAI
 from podcasts.tenp.episode import Episode
-from podcasts.tenp.game_info import build_games, load_games, normalise, parse_next_game_block, save_games
+from podcasts.tenp.links import parse_our_links, parse_show_links
+from cache_paths import get_podcast_cache_root
+from podcasts.tenp.game_info import to_lines, build_games, load_games, normalise, parse_next_game_block, save_games
 from podcasts.tenp.scores_snapshot import get_game_scores, get_league_table, snapshot_scores
 from podcasts.tenp.next_months_game_cache import NextMonthsGameCache
 from podcasts.tenp.page_constants import (
@@ -45,6 +48,8 @@ from datetime import datetime
 from pdf_writer_base import TocHeading
 from renderers.tenp_episode_renderer import TenPEpisodeRenderer
 from renderers.tenp_extra_pages_renderer import (
+    ABOUT_BOOKMARK,
+    SHOW_LINKS_BOOKMARK,
     LEAGUE_BOOKMARK,
     NEXT_GAME_BOOKMARK,
     WAYS_TO_PLAY_BOOKMARK,
@@ -89,6 +94,9 @@ class TenPGuideMain(BaseGuideMain):
             "games": games,
             "league": league,
             "next_block": next_block,
+            "about": _about_text(),
+            "our_links": _our_links(episodes),
+            "show_links": _show_links(episodes, games),
         }
 
     def write_cover(self, cover_image: str) -> None:
@@ -122,6 +130,12 @@ class TenPGuideMain(BaseGuideMain):
                 episode_names.append((cleaned_names[index], number, "Click here for scores", f"{number}-scores"))
             else:
                 episode_names.append((cleaned_names[index], number))
+        if context.get("about") or context.get("show_links"):
+            episode_names.append((TocHeading("About and Links"), ""))
+            if context.get("about"):
+                episode_names.append(("About the Podcast and Our Links", ABOUT_BOOKMARK))
+            if context.get("show_links"):
+                episode_names.append(("Show Links from the Episodes", SHOW_LINKS_BOOKMARK))
         self.write_standard_toc(
             episode_names,
             TOC_TEXT,
@@ -181,6 +195,46 @@ class TenPGuideMain(BaseGuideMain):
             match = next((g for g in context["games"].values() if normalise(g.title) == normalise(block["name"])), None)
             extra.render_next_game(self.writer, block, match)
         extra.render_ways_to_play_and_submit(self.writer, (block or {}).get("deadline"))
+        if context.get("about"):
+            extra.render_about(self.writer, context["about"], context.get("our_links") or [])
+        if context.get("show_links"):
+            extra.render_show_links(self.writer, context["show_links"])
+
+
+def _about_text() -> str:
+    """The podcast's own blurb from the feed (cached so a failed fetch still gives the page)."""
+    cache = Path(get_podcast_cache_root("10P")) / "about.txt"
+    try:
+        raw = feedparser.parse(FEED_URL).feed.get("subtitle", "")
+        text = "\n".join(ln.strip() for ln in to_lines(raw))
+        if text:
+            cache.write_text(text, encoding="utf-8")
+    except Exception:  # noqa: BLE001 - fall back to the saved copy
+        logger.warning("Could not fetch the podcast blurb; using the saved copy if any")
+    try:
+        return cache.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def _our_links(episodes: list[Episode]) -> list:
+    """The hosts' links, from the newest episode whose notes have an "Our links" block."""
+    for episode in sorted(episodes, key=lambda ep: -int(ep.episode_number)):
+        groups = parse_our_links(episode.html_content or episode.summary)
+        if groups:
+            return groups
+    return []
+
+
+def _show_links(episodes: list[Episode], games: dict) -> list:
+    """[(heading, [(title, url)])] for every episode with show links, newest first."""
+    entries = []
+    for episode in sorted(episodes, key=lambda ep: -int(ep.episode_number)):
+        links = parse_show_links(episode.html_content or episode.summary)
+        if links:
+            game = games.get(int(episode.episode_number))
+            entries.append((f"{episode.episode_number} - {game.title if game else episode.title}", links))
+    return entries
 
 
 def _scores_for(episode: Episode) -> dict | None:

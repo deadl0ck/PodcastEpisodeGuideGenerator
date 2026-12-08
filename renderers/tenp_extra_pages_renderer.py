@@ -14,6 +14,8 @@ logger = logging.getLogger(__name__)
 LEAGUE_BOOKMARK = "league-table"
 NEXT_GAME_BOOKMARK = "next-game"
 WAYS_TO_PLAY_BOOKMARK = "ways-to-play"
+ABOUT_BOOKMARK = "about"
+SHOW_LINKS_BOOKMARK = "show-links"
 SITE_URL = "https://www.tenpencearcade.com/"
 PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.rumzcorp.arcadesidekick"
 EMAIL = "biscuits@tenpencearcade.com"
@@ -165,3 +167,111 @@ class TenPExtraPagesRenderer:
         writer.insert_jump_to_toc_link()
         d.footer(c)
         writer.new_page()
+
+    # ------------------------------------------------------------------ about and links
+    def render_about(self, writer: Any, about: str, groups: list) -> None:
+        """About the podcast (the site's own blurb) plus the hosts' "Our links"."""
+        from reportlab.pdfbase.pdfmetrics import stringWidth
+        writer.create_bookmark(ABOUT_BOOKMARK)
+        c = writer.canvas
+        d.heading(c, "About the Podcast", 800, 22)
+        paragraphs = [p.strip() for p in about.split("\n") if p.strip()]
+        y = 750
+        for text in paragraphs:
+            y = d.wrapped(c, text, d.MARGIN + 10, y, d.CONTENT_W - 20, d.FONT, 11.5, 17, d.INK) - 8
+        y -= 14
+        if groups:
+            c.setFillColor(d.ACCENT)
+            c.setFont(d.FONT_BOLD, 13)
+            c.drawString(d.MARGIN + 10, y, "Our Links")
+            y -= 24
+            for group, links in groups:
+                c.setFillColor(d.INK)
+                c.setFont(d.FONT_BOLD, 11)
+                c.drawString(d.MARGIN + 10, y, group)
+                y -= 16
+                for label, url in links:
+                    shown = url.removeprefix("mailto:") if url.startswith("mailto:") else _short_url(url)
+                    title = d._title(label.lower()) if label.isupper() else label
+                    c.setFillColor(d.MUTED)
+                    c.setFont(d.FONT_BOLD, 9.5)
+                    c.drawString(d.MARGIN + 24, y, title)
+                    x = d.MARGIN + 24 + 8 + max(stringWidth(title, d.FONT_BOLD, 9.5), 60)
+                    c.setFillColor(d.ACCENT)
+                    c.setFont(d.FONT, 9.5)
+                    text = _fit(shown, d.FONT, 9.5, d.PAGE_W - d.MARGIN - 10 - x)
+                    c.drawString(x, y, text)
+                    c.linkURL(url, (x, y - 3, x + stringWidth(text, d.FONT, 9.5), y + 10), relative=0, thickness=0)
+                    y -= 15
+                y -= 8
+                if y < 90:
+                    break
+        writer.insert_jump_to_toc_link()
+        d.footer(c)
+        writer.new_page()
+
+    def render_show_links(self, writer: Any, entries: list[tuple[str, list[tuple[str, str]]]]) -> None:
+        """Every episode's show links, newest episode first. ``entries`` is [(episode heading, [(title, url)])]."""
+        from reportlab.pdfbase.pdfmetrics import stringWidth
+        writer.create_bookmark(SHOW_LINKS_BOOKMARK)
+        c = writer.canvas
+        width = d.CONTENT_W - 30
+
+        def start_page(first: bool) -> float:
+            d.heading(c, "Show Links" if first else "Show Links (continued)", 800, 22)
+            if first:
+                d.wrapped(c, "Links mentioned on the podcast, taken from each episode's show notes. Tap a title to open it.",
+                          d.MARGIN, 765, d.CONTENT_W, d.FONT, 10, 14, d.MUTED, centre=True)
+            return 735 if first else 765
+
+        y = start_page(True)
+        for heading, links in entries:
+            if y < 120:
+                writer.insert_jump_to_toc_link()
+                d.footer(c)
+                writer.new_page()
+                y = start_page(False)
+            c.setFillColor(d.ACCENT)
+            c.setFont(d.FONT_BOLD, 12)
+            c.drawString(d.MARGIN + 10, y, heading)
+            c.setStrokeColor(d.RULE)
+            c.line(d.MARGIN + 10, y - 5, d.PAGE_W - d.MARGIN - 10, y - 5)
+            y -= 22
+            for title, url in links:
+                title = d._title(title.lower()) if title.isupper() else title
+                lines = d.simpleSplit(title, d.FONT_BOLD, 10, width)[:2]
+                need = 14 * len(lines) + 14
+                if y - need < 70:
+                    writer.insert_jump_to_toc_link()
+                    d.footer(c)
+                    writer.new_page()
+                    y = start_page(False)
+                for line in lines:
+                    c.setFillColor(d.INK)
+                    c.setFont(d.FONT_BOLD, 10)
+                    c.drawString(d.MARGIN + 24, y, line)
+                    c.linkURL(url, (d.MARGIN + 24, y - 3, d.MARGIN + 24 + stringWidth(line, d.FONT_BOLD, 10), y + 10),
+                              relative=0, thickness=0)
+                    y -= 13
+                shown = _fit(_short_url(url), d.FONT, 8.5, width)
+                c.setFillColor(d.ACCENT)
+                c.setFont(d.FONT, 8.5)
+                c.drawString(d.MARGIN + 24, y, shown)
+                c.linkURL(url, (d.MARGIN + 24, y - 3, d.MARGIN + 24 + stringWidth(shown, d.FONT, 8.5), y + 9),
+                          relative=0, thickness=0)
+                y -= 17
+            y -= 10
+        writer.insert_jump_to_toc_link()
+        d.footer(c)
+        writer.new_page()
+
+
+def _short_url(url: str) -> str:
+    return url.split("://", 1)[-1].removeprefix("www.").rstrip("/")
+
+
+def _fit(text: str, font: str, size: float, width: float) -> str:
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    while len(text) > 4 and stringWidth(text, font, size) > width:
+        text = text[:-4] + "..."
+    return text
