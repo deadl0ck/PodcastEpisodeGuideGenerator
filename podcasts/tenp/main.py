@@ -107,7 +107,7 @@ class TenPGuideMain(BaseGuideMain):
         cleaned_names = TenPenceUtils.replace_title_text(episodes)
         league = context.get("league")
         year = league["month"][:4] if league else str(datetime.now().year)
-        episode_names = [(TocHeading("10 League and Submissions"), "")]
+        episode_names = [(TocHeading("Ten Pence League and Submissions"), "")]
         if league:
             episode_names.append((f"{year} League Table", LEAGUE_BOOKMARK))
         if context.get("next_block"):

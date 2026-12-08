@@ -60,6 +60,7 @@ class BasePDFWriter:
     _toc_bookmark: str = "TOC"
     _toc_heading_colour: Any = None  # None → falls back to toc_font_colour param
     _jump_to_toc_font: str = "Helvetica"
+    _toc_link_colour: Any = None  # None: contents links use the normal contents colour
 
     def __init__(
         self,
@@ -483,19 +484,20 @@ class BasePDFWriter:
                 continue
             if len(episode) >= 4 and toc_title:
                 # Two links on one line: the title jumps to the episode, the suffix to a second page.
-                self.write_text_to_page(toc_title, toc_font, toc_font_size, toc_font_colour, x, current_y)
+                link_colour = self._toc_link_colour or toc_font_colour
+                self.write_text_to_page(toc_title, toc_font, toc_font_size, link_colour, x, current_y)
                 title_w = self.canvas.stringWidth(toc_title, toc_font, toc_font_size)
                 self.canvas.linkRect("", episode_ref, (x * cm, current_y * cm - 2, x * cm + title_w, current_y * cm + toc_font_size),
                                      relative=0, thickness=0)
                 suffix = f" ({episode[2]})"
                 suffix_x = x * cm + title_w + 4
-                self.write_text_to_page(suffix, toc_font, toc_font_size, colors.HexColor("#1F5FAF"), suffix_x / cm, current_y)
+                self.write_text_to_page(suffix, toc_font, toc_font_size, toc_font_colour, suffix_x / cm, current_y)
                 suffix_w = self.canvas.stringWidth(suffix, toc_font, toc_font_size)
                 self.canvas.linkRect("", f"{episode[3]}", (suffix_x, current_y * cm - 2, suffix_x + suffix_w, current_y * cm + toc_font_size),
                                      relative=0, thickness=0)
             elif toc_title:
                 self.write_text_with_link(
-                    toc_title, toc_font, toc_font_size, toc_font_colour, x, current_y, episode_ref
+                    toc_title, toc_font, toc_font_size, self._toc_link_colour or toc_font_colour, x, current_y, episode_ref
                 )
             else:
                 self.write_text_to_page(
