@@ -1,4 +1,4 @@
-"""One-off pages at the back of the Ten Pence Arcade guide: league table, next game, ROM sources and how to submit."""
+"""One-off pages at the back of the Ten Pence Arcade guide: league table, next game, ways to play and how to submit."""
 from __future__ import annotations
 
 import logging
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 LEAGUE_BOOKMARK = "league-table"
 NEXT_GAME_BOOKMARK = "next-game"
-ROM_SUBMIT_BOOKMARK = "rom-submit"
+WAYS_TO_PLAY_BOOKMARK = "ways-to-play"
 SITE_URL = "https://www.tenpencearcade.com/"
 EMAIL = "biscuits@tenpencearcade.com"
 
@@ -23,7 +23,7 @@ class TenPExtraPagesRenderer:
     def render_league_table(self, writer: Any, league: dict) -> None:
         writer.create_bookmark(LEAGUE_BOOKMARK)
         c = writer.canvas
-        d.heading(c, "Ten Pence League Table", 800, 22)
+        d.heading(c, f"{league['month'][:4]} League Table", 800, 22)
         c.setFillColor(d.MUTED)
         c.setFont(d.FONT, 10)
         c.drawCentredString(d.PAGE_W / 2, 768, f"Cumulative points across the games played ({league['month']})")
@@ -74,16 +74,16 @@ class TenPExtraPagesRenderer:
         d.footer(c)
         writer.new_page()
 
-    def render_rom_sources_and_submit(self, writer: Any, deadline: str | None) -> None:
-        writer.create_bookmark(ROM_SUBMIT_BOOKMARK)
+    def render_ways_to_play_and_submit(self, writer: Any, deadline: str | None) -> None:
+        writer.create_bookmark(WAYS_TO_PLAY_BOOKMARK)
         c = writer.canvas
-        d.heading(c, "ROM Sources and How to Submit", 800, 20)
+        d.heading(c, "Ways to Play and How to Submit", 800, 20)
 
         d.panel(c, d.MARGIN, 560, d.CONTENT_W, 190)
         c.setFillColor(d.ACCENT)
         c.setFont(d.FONT_BOLD, 9)
-        c.drawString(d.MARGIN + 20, 728, "GET YOUR ROMS")
-        y = d.wrapped(c, "Play the game on whichever legitimate source suits you. The podcast mentions these every month:",
+        c.drawString(d.MARGIN + 20, 728, "WAYS TO PLAY")
+        y = d.wrapped(c, "Play the month's game on whichever of these suits you. The podcast mentions them every month:",
                       d.MARGIN + 20, 708, d.CONTENT_W - 40, d.FONT, 10.5, 14.5, d.INK)
         y -= 8
         for source in ("MAME", "Nintendo Switch", "Evercade", "Raspberry Pi", "Antstream"):

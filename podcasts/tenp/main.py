@@ -42,11 +42,12 @@ from podcasts.tenp.pdf_writer import PDFWriter
 from podcasts.tenp.tenp_utils import TenPenceUtils
 from datetime import datetime
 
+from pdf_writer_base import TocHeading
 from renderers.tenp_episode_renderer import TenPEpisodeRenderer
 from renderers.tenp_extra_pages_renderer import (
     LEAGUE_BOOKMARK,
     NEXT_GAME_BOOKMARK,
-    ROM_SUBMIT_BOOKMARK,
+    WAYS_TO_PLAY_BOOKMARK,
     TenPExtraPagesRenderer,
 )
 
@@ -104,19 +105,21 @@ class TenPGuideMain(BaseGuideMain):
 
     def write_toc(self, episodes: list[Episode], context: dict) -> None:
         cleaned_names = TenPenceUtils.replace_title_text(episodes)
-        extras = []
-        if context.get("league"):
-            extras.append(("League table (at the end of the guide)", LEAGUE_BOOKMARK))
+        league = context.get("league")
+        year = league["month"][:4] if league else str(datetime.now().year)
+        episode_names = [(TocHeading("10 League and Submissions"), "")]
+        if league:
+            episode_names.append((f"{year} League Table", LEAGUE_BOOKMARK))
         if context.get("next_block"):
-            extras.append(("Next month's game", NEXT_GAME_BOOKMARK))
-        extras.append(("ROM sources and how to submit your score", ROM_SUBMIT_BOOKMARK))
-        episode_names = list(extras)
+            episode_names.append(("Next Month's Game", NEXT_GAME_BOOKMARK))
+        episode_names.append(("Ways to Play and How to Submit Your Score", WAYS_TO_PLAY_BOOKMARK))
+        episode_names.append((TocHeading("The Podcast Episodes"), ""))
         for index, episode in enumerate(episodes):
-            episode_names.append((cleaned_names[index], str(episode.episode_number)))
+            number = str(episode.episode_number)
             if getattr(episode, "scores", None):
-                game = getattr(episode, "game", None)
-                name = game.title if game else episode.scores["name"].title()
-                episode_names.append((f"      High scores: {name}", f"{episode.episode_number}-scores"))
+                episode_names.append((cleaned_names[index], number, "Click here for scores", f"{number}-scores"))
+            else:
+                episode_names.append((cleaned_names[index], number))
         self.write_standard_toc(
             episode_names,
             TOC_TEXT,
@@ -175,7 +178,7 @@ class TenPGuideMain(BaseGuideMain):
         if block:
             match = next((g for g in context["games"].values() if normalise(g.title) == normalise(block["name"])), None)
             extra.render_next_game(self.writer, block, match)
-        extra.render_rom_sources_and_submit(self.writer, (block or {}).get("deadline"))
+        extra.render_ways_to_play_and_submit(self.writer, (block or {}).get("deadline"))
 
 
 def _scores_for(episode: Episode) -> dict | None:

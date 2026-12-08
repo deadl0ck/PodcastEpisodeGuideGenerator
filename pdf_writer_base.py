@@ -38,6 +38,10 @@ _NULL_LINK = "#null"
 logger = logging.getLogger(__name__)
 
 
+class TocHeading(str):
+    """A section heading line in the table of contents (not a link)."""
+
+
 class BasePDFWriter:
     # YouTube serves many different videos under identical filenames (e.g. hqdefault.jpg),
     # so cache keys are always derived from the full URL rather than bare filenames.
@@ -471,7 +475,25 @@ class BasePDFWriter:
 
             toc_title = episode[0]
             episode_ref = f"{episode[1]}"
-            if toc_title:
+            if isinstance(toc_title, TocHeading):
+                if current_y < PAGE_HEIGHT - 3:
+                    current_y -= toc_spacing_delta
+                self.write_text_to_page(str(toc_title), toc_font, toc_font_size + 2, heading_colour, x, current_y)
+                current_y -= toc_spacing_delta * 1.3
+                continue
+            if len(episode) >= 4 and toc_title:
+                # Two links on one line: the title jumps to the episode, the suffix to a second page.
+                self.write_text_to_page(toc_title, toc_font, toc_font_size, toc_font_colour, x, current_y)
+                title_w = self.canvas.stringWidth(toc_title, toc_font, toc_font_size)
+                self.canvas.linkRect("", episode_ref, (x * cm, current_y * cm - 2, x * cm + title_w, current_y * cm + toc_font_size),
+                                     relative=0, thickness=0)
+                suffix = f" ({episode[2]})"
+                suffix_x = x * cm + title_w + 4
+                self.write_text_to_page(suffix, toc_font, toc_font_size, colors.HexColor("#1F5FAF"), suffix_x / cm, current_y)
+                suffix_w = self.canvas.stringWidth(suffix, toc_font, toc_font_size)
+                self.canvas.linkRect("", f"{episode[3]}", (suffix_x, current_y * cm - 2, suffix_x + suffix_w, current_y * cm + toc_font_size),
+                                     relative=0, thickness=0)
+            elif toc_title:
                 self.write_text_with_link(
                     toc_title, toc_font, toc_font_size, toc_font_colour, x, current_y, episode_ref
                 )
