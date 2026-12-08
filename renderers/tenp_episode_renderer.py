@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 ARTWORK_HEIGHT = 300           # the episode artwork is the hero image
 ARTWORK_BOTTOM = 418
 PANEL_Y, PANEL_H = 172, 218    # Game info panel sits between the artwork caption and the details lines
-SNAP_BOX = 170                 # screenshots are deliberately smaller than the artwork
+SNAP_BOX = 160                 # screenshots are deliberately smaller than the artwork
 
 
 class TenPEpisodeRenderer(BaseEpisodeRenderer):
@@ -100,7 +100,7 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
         d.panel(c, d.MARGIN, PANEL_Y, d.CONTENT_W, PANEL_H)
         c.setFillColor(d.ACCENT)
         c.setFont(d.FONT_BOLD, 12)
-        c.drawString(d.MARGIN + 16, PANEL_Y + PANEL_H - 24, f"Game info for {game.title if game else episode.title}")
+        c.drawCentredString(d.PAGE_W / 2, PANEL_Y + PANEL_H - 24, f"Game info for {game.title if game else episode.title}")
         if game is None or not game.mame_title:
             d.wrapped(c, "No game information is available for this episode.", d.MARGIN + 16,
                       PANEL_Y + PANEL_H - 48, d.CONTENT_W - 32, d.FONT_ITALIC, 10.5, 14, d.MUTED)
@@ -109,8 +109,8 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
         text_x = d.MARGIN + 16
         snap = get_game_image(game.rom, game.mame_title)
         if snap:
-            drawn_w, drawn_h = d.framed_image(c, snap, d.MARGIN + 16, PANEL_Y + (PANEL_H - 30 - SNAP_BOX) / 2 + 4,
-                                              SNAP_BOX, SNAP_BOX)
+            drawn_w, drawn_h = d.framed_image(c, snap, d.MARGIN + 16, 0, SNAP_BOX, SNAP_BOX,
+                                              centre_y=PANEL_Y + PANEL_H / 2)
             text_x = d.MARGIN + 16 + max(drawn_w, 110) + 30
         col_w = d.PAGE_W - d.MARGIN - 16 - text_x
         y = PANEL_Y + PANEL_H - 62
