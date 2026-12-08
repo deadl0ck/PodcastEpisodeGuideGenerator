@@ -70,6 +70,8 @@ def test_games_file_round_trip(tmp_path):
 
 def test_display_tidying():
     assert tidy_deadline("SATURDAY 19th DECEMBER 2026 5PM UK TIME.") == "Saturday 19th December 2026, 5pm UK time"
-    assert tidy_setting("***THESE ARE DEFAULT SETTINGS**") == "These Are Default Settings"
+    assert tidy_setting("***THESE ARE DEFAULT SETTINGS**") == "These are default settings"
+    assert tidy_setting("BONUS LIFE: 20,000 & 50,000") == "Bonus Life: 20,000 & 50,000"
+    assert tidy_setting("Lives: 3 (DEFAULT)") == "Lives: 3 (default)"
     assert tidy_setting("Lives: 3") == "Lives: 3"
     assert clean_description("TEN PENCE ARCADE NO. 232 IS OUT! EXERIONIn this episode: news") == "In this episode: news"

@@ -61,8 +61,8 @@ class TenPExtraPagesRenderer:
             c.setFont(d.FONT_BOLD, 7.5)
             c.drawString(text_x, y, "SETTINGS")
             y -= 14
-            for line in block["settings"][:8]:
-                y = d.wrapped(c, d.tidy_setting(line), text_x, y, col_w, d.FONT, 10.5, 13.5, d.INK, max_lines=2)
+            for line in d.tidy_settings(block["settings"])[:8]:
+                y = d.wrapped(c, line, text_x, y, col_w, d.FONT, 10.5, 13.5, d.INK, max_lines=2)
         if block.get("deadline"):
             d.panel(c, d.MARGIN, top - 430, d.CONTENT_W, 78, fill=d.WHITE, stroke=d.ACCENT)
             c.setFillColor(d.ACCENT)

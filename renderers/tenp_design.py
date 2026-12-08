@@ -115,15 +115,44 @@ def framed_image(c, path: Path, x: float, y: float, max_w: float, max_h: float) 
     return w, h
 
 
+_KEEP_UPPER = {"ROM", "UK", "MAME", "DIP", "CPU", "USA", "NTSC", "PAL"}
+
+
+def _lower_shouting(text: str) -> str:
+    """Lower-case SHOUTED words ('DEFAULT' -> 'default'); keep acronyms, single letters and '20K' style numbers."""
+    def fix(match: re.Match) -> str:
+        word = match.group(0)
+        letters = re.sub(r"[^A-Za-z]", "", word)
+        if len(letters) < 2 or word.upper() != word or letters in _KEEP_UPPER or re.fullmatch(r"\d[\d,.]*[KkMm]", word):
+            return word
+        return word.lower()
+    return re.sub(r"[A-Za-z0-9][A-Za-z0-9'-]*", fix, text)
+
+
+def _title(text: str) -> str:
+    return " ".join(w.upper() if w.upper() in _KEEP_UPPER else w.capitalize() for w in text.split(" "))
+
+
 def tidy_setting(line: str) -> str:
-    """'***THESE ARE DEFAULT SETTINGS**' -> 'These Are Default Settings'; mixed-case text is left alone."""
+    """Normalise capitalisation: 'BONUS LIFE: 10,000' -> 'Bonus Life: 10,000', '**ALL DEFAULT SETTINGS**' -> 'All Default Settings',
+    'Lives: 3 (DEFAULT)' -> 'Lives: 3 (default)'. Mixed-case text is otherwise left alone."""
     cleaned = re.sub(r"\s+", " ", line.strip(" *")).strip()
-    if cleaned and cleaned.upper() == cleaned:
-        if len(cleaned) > 32:   # long sentences read better in sentence case
-            cleaned = cleaned.capitalize()
-        else:
-            cleaned = " ".join(word.capitalize() for word in cleaned.split(" "))
-    return cleaned
+    if not cleaned:
+        return cleaned
+    labelled = re.match(r"^([A-Za-z][A-Za-z ]{0,28}?)\s*(?::|\s-\s)\s*(.+)$", cleaned)
+    if labelled:
+        value = _lower_shouting(labelled.group(2))
+        return f"{_title(labelled.group(1).lower() if labelled.group(1).isupper() else labelled.group(1))}: {value[:1].upper()}{value[1:]}"
+    if cleaned.upper() == cleaned and len(cleaned) <= 24:
+        return _title(cleaned.lower())
+    out = _lower_shouting(cleaned)
+    return out[:1].upper() + out[1:]
+
+
+def tidy_settings(lines: list[str]) -> list[str]:
+    """Tidy a game's settings lines, dropping deadline text that leaked in from the show notes."""
+    skip = re.compile(r"(?i)scores in by|submission deadline|^(mon|tues|wednes|thurs|fri|satur|sun)day\b")
+    return [tidy_setting(ln) for ln in lines if ln.strip(" *") and not skip.search(ln)]
 
 
 def tidy_deadline(text: str) -> str:

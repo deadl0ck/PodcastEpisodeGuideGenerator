@@ -99,8 +99,8 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
         game = getattr(episode, "game", None)
         d.panel(c, d.MARGIN, PANEL_Y, d.CONTENT_W, PANEL_H)
         c.setFillColor(d.ACCENT)
-        c.setFont(d.FONT_BOLD, 9)
-        c.drawString(d.MARGIN + 16, PANEL_Y + PANEL_H - 22, "GAME INFO")
+        c.setFont(d.FONT_BOLD, 12)
+        c.drawString(d.MARGIN + 16, PANEL_Y + PANEL_H - 24, f"Game info for {game.title if game else episode.title}")
         if game is None or not game.mame_title:
             d.wrapped(c, "No game information is available for this episode.", d.MARGIN + 16,
                       PANEL_Y + PANEL_H - 48, d.CONTENT_W - 32, d.FONT_ITALIC, 10.5, 14, d.MUTED)
@@ -113,9 +113,7 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
                                               SNAP_BOX, SNAP_BOX)
             text_x = d.MARGIN + 16 + max(drawn_w, 110) + 30
         col_w = d.PAGE_W - d.MARGIN - 16 - text_x
-        y = PANEL_Y + PANEL_H - 46
-        d.wrapped(c, game.title, text_x, y, col_w, d.FONT_BOLD, 14, 17, d.INK)
-        y -= 26
+        y = PANEL_Y + PANEL_H - 62
         half = col_w / 2 - 6
         label_y = y
         d.label_value(c, "Developer", game.developer, text_x, label_y, col_w * 0.62)
@@ -128,8 +126,8 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
             c.setFont(d.FONT_BOLD, 7.5)
             c.drawString(text_x, y, "SETTINGS")
             y -= 14
-            for line in game.settings[:6]:
-                y = d.wrapped(c, d.tidy_setting(line), text_x, y, col_w, d.FONT, 9.5, 12.5, d.INK, max_lines=2)
+            for line in d.tidy_settings(game.settings)[:6]:
+                y = d.wrapped(c, line, text_x, y, col_w, d.FONT, 9.5, 12.5, d.INK, max_lines=2)
 
     def _draw_listen_badge(self, writer: Any, episode: Any) -> None:
         try:
