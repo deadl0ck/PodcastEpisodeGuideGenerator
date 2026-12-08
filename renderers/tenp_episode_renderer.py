@@ -1,22 +1,26 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import Any
 
 import requests
-from reportlab.lib.units import cm
 
 from podcasts.common.page_constants import (
-    DEFAULT_FONT_BOLD,
     LISTEN_IMAGE,
     LISTEN_IMAGE_WIDTH,
     LISTEN_IMAGE_Y,
-    SUBTLE_TEXT_COLOUR,
 )
-from podcasts.tenp.page_constants import EPISODE_FONT_COLOUR, EPISODE_FONT_SIZE, EPISODE_IMAGE_WIDTH
+from podcasts.tenp.game_images import get_game_image
+from renderers import tenp_design as d
 from renderers.episode_renderer_base import BaseEpisodeRenderer
 
 logger = logging.getLogger(__name__)
+
+ARTWORK_HEIGHT = 300           # the episode artwork is the hero image
+ARTWORK_BOTTOM = 418
+PANEL_Y, PANEL_H = 172, 218    # Game info panel sits between the artwork caption and the details lines
+SNAP_BOX = 170                 # screenshots are deliberately smaller than the artwork
 
 
 class TenPEpisodeRenderer(BaseEpisodeRenderer):
@@ -35,39 +39,82 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
                 episode.title,
                 (Exception,),
             )
+            scores = getattr(episode, "scores", None)
+            if scores:
+                writer.create_bookmark(f"{episode.episode_number}-scores")
+                self._run_with_retry(
+                    lambda current=episode: self._render_scores_page(writer, current),
+                    f"{episode.title} (scores)",
+                    (Exception,),
+                )
 
+    # ------------------------------------------------------------------ episode page
     def _render_single_episode_page(self, writer: Any, episode: Any) -> None:
-        writer.insert_image_from_url_centred(episode.image_url, EPISODE_IMAGE_WIDTH, episode.page_url)
-        writer.write_text_to_page_centered_x(
-            episode.title,
-            28 * cm,
-            DEFAULT_FONT_BOLD,
-            EPISODE_FONT_SIZE,
-            EPISODE_FONT_COLOUR,
-        )
-        writer.write_sub_heading_to_page(episode.description, 29.2 * cm - 2 * cm)
+        c = writer.canvas
+        d.heading(c, episode.title, 800, 17)
+        d.wrapped(c, d.clean_description(episode.description), d.MARGIN, 770, d.CONTENT_W, d.FONT, 10.5, 14.5, d.INK,
+                  centre=True, max_lines=3)
 
-        writer.write_text_to_page_centered_x(
-            "Click image above to go to the episode page",
-            23 * cm,
-            DEFAULT_FONT_BOLD,
-            12,
-            SUBTLE_TEXT_COLOUR,
-        )
+        writer.insert_image_from_url_centred(episode.image_url, ARTWORK_HEIGHT, episode.page_url,
+                                             y=ARTWORK_BOTTOM)
+        c.setFillColor(d.MUTED)
+        c.setFont(d.FONT, 8.5)
+        c.drawCentredString(d.PAGE_W / 2, ARTWORK_BOTTOM - 14, "Click the artwork to open the episode page")
 
-        writer.write_sub_heading_to_page(f"Episode Duration: {episode.duration}", 30 * cm - 25 * cm)
-        writer.write_sub_heading_to_page(f"Aired on: {episode.published_display}", 30 * cm - 25.5 * cm)
+        self._draw_game_panel(c, episode)
 
+        c.setFillColor(d.INK)
+        c.setFont(d.FONT_BOLD, 11)
+        c.drawCentredString(d.PAGE_W / 2, 148, f"Aired {episode.published_display}   |   Duration {episode.duration}")
         next_month = getattr(episode, "next_month_game", "No Game")
-        writer.write_sub_heading_to_page(f"Next Month's Game: {next_month}", 30 * cm - 26.5 * cm)
+        c.setFont(d.FONT, 11)
+        c.drawCentredString(d.PAGE_W / 2, 128, f"Next month's game: {next_month}")
 
-        writer.write_text_to_page_centered_x(
-            "Click listen image below to go to episode MP3",
-            2.2 * cm,
-            DEFAULT_FONT_BOLD,
-            12,
-            SUBTLE_TEXT_COLOUR,
-        )
+        c.setFillColor(d.MUTED)
+        c.setFont(d.FONT, 8.5)
+        c.drawCentredString(d.PAGE_W / 2, 66, "Click the Listen badge below to open the episode MP3")
+        self._draw_listen_badge(writer, episode)
+        writer.insert_jump_to_toc_link()
+        d.footer(c)
+        writer.new_page()
+
+    def _draw_game_panel(self, c: Any, episode: Any) -> None:
+        game = getattr(episode, "game", None)
+        d.panel(c, d.MARGIN, PANEL_Y, d.CONTENT_W, PANEL_H)
+        c.setFillColor(d.ACCENT)
+        c.setFont(d.FONT_BOLD, 9)
+        c.drawString(d.MARGIN + 16, PANEL_Y + PANEL_H - 22, "GAME INFO")
+        if game is None or not game.mame_title:
+            d.wrapped(c, "No game information is available for this episode.", d.MARGIN + 16,
+                      PANEL_Y + PANEL_H - 48, d.CONTENT_W - 32, d.FONT_ITALIC, 10.5, 14, d.MUTED)
+            return
+
+        text_x = d.MARGIN + 16
+        snap = get_game_image(game.rom, game.mame_title)
+        if snap:
+            drawn_w, drawn_h = d.framed_image(c, snap, d.MARGIN + 16, PANEL_Y + (PANEL_H - 30 - SNAP_BOX) / 2 + 4,
+                                              SNAP_BOX, SNAP_BOX)
+            text_x = d.MARGIN + 16 + max(drawn_w, 110) + 30
+        col_w = d.PAGE_W - d.MARGIN - 16 - text_x
+        y = PANEL_Y + PANEL_H - 46
+        d.wrapped(c, game.title, text_x, y, col_w, d.FONT_BOLD, 14, 17, d.INK)
+        y -= 26
+        half = col_w / 2 - 6
+        label_y = y
+        d.label_value(c, "Developer", game.developer, text_x, label_y, col_w * 0.62)
+        d.label_value(c, "Year", game.year, text_x + col_w * 0.66, label_y, col_w * 0.3)
+        y -= 40
+        d.label_value(c, "ROM", game.rom, text_x, y, half)
+        y -= 40
+        if game.settings:
+            c.setFillColor(d.MUTED)
+            c.setFont(d.FONT_BOLD, 7.5)
+            c.drawString(text_x, y, "SETTINGS")
+            y -= 14
+            for line in game.settings[:6]:
+                y = d.wrapped(c, d.tidy_setting(line), text_x, y, col_w, d.FONT, 9.5, 12.5, d.INK, max_lines=2)
+
+    def _draw_listen_badge(self, writer: Any, episode: Any) -> None:
         try:
             writer.write_listen_image(episode.audio_url, LISTEN_IMAGE, LISTEN_IMAGE_WIDTH, LISTEN_IMAGE_Y)
         except requests.RequestException:
@@ -91,5 +138,69 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
                 writer.image_cache_dir,
             )
             self._logged_listen_badge_hint = True
+
+    # ------------------------------------------------------------------ scores page
+    def _render_scores_page(self, writer: Any, episode: Any) -> None:
+        scores = episode.scores
+        c = writer.canvas
+        game = getattr(episode, "game", None)
+        name = game.title if game else scores["name"].title()
+        d.heading(c, f"{name}: High Scores", 800, 20)
+        month = scores["month"]
+        c.setFillColor(d.MUTED)
+        c.setFont(d.FONT, 10)
+        c.drawCentredString(d.PAGE_W / 2, 768, f"Ten Pence League table for episode {episode.episode_number} ({month})")
+        draw_table(c, scores["columns"], scores["rows"], top=740, podium=True)
+        source = scores.get("source", "")
+        if source.startswith("wayback"):
+            taken = datetime.strptime(source.split()[1][:8], "%Y%m%d").strftime("%d %b %Y")
+            c.setFillColor(d.MUTED)
+            c.setFont(d.FONT_ITALIC, 8)
+            c.drawString(d.MARGIN, 28, f"From an archived copy of the website table ({taken}); late entries may be missing.")
         writer.insert_jump_to_toc_link()
+        d.footer(c)
         writer.new_page()
+
+
+def draw_table(c: Any, columns: list[str], rows: list[list[str]], top: float, podium: bool = False,
+               row_h: float = 15.5, bottom: float = 40) -> float:
+    """Zebra-striped table: position, player (wide), then right-aligned numeric columns.
+
+    If the rows do not fit on the page the table carries on after a page break. Returns the last y used.
+    """
+    x0 = d.MARGIN + 10
+    widths = [48, 270, 82, 85]
+    x_right = [x0 + sum(widths[:i + 1]) for i in range(4)]
+
+    def header(y: float) -> float:
+        c.setFillColor(d.INK)
+        c.rect(d.MARGIN, y - 4, d.CONTENT_W, row_h + 2, stroke=0, fill=1)
+        c.setFillColor(d.WHITE)
+        c.setFont(d.FONT_BOLD, 9)
+        c.drawString(x0, y, columns[0].upper())
+        c.drawString(x0 + widths[0], y, columns[1].upper())
+        c.drawRightString(x_right[2], y, columns[2].upper())
+        c.drawRightString(x_right[3], y, columns[3].upper())
+        return y - row_h - 4
+
+    y = header(top)
+    for index, row in enumerate(rows):
+        if y < bottom:
+            c.setFillColor(d.MUTED)
+            c.setFont(d.FONT_ITALIC, 8)
+            c.drawRightString(d.PAGE_W - d.MARGIN, 24, "continued on the next page")
+            d.footer(c)
+            c.showPage()
+            y = header(800)
+        fill = d.PODIUM[index] if podium and index < 3 else (d.ZEBRA if index % 2 else d.WHITE)
+        c.setFillColor(fill)
+        c.rect(d.MARGIN, y - 4, d.CONTENT_W, row_h, stroke=0, fill=1)
+        c.setFillColor(d.INK)
+        bold = podium and index < 3
+        c.setFont(d.FONT_BOLD if bold else d.FONT, 9.5)
+        c.drawString(x0, y, row[0])
+        c.drawString(x0 + widths[0], y, row[1][:44])
+        c.drawRightString(x_right[2], y, row[2])
+        c.drawRightString(x_right[3], y, row[3])
+        y -= row_h
+    return y

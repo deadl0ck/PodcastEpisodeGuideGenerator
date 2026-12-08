@@ -19,6 +19,8 @@ from podcasts.common.page_constants import (
 from podcasts.common.runtime import configure_logging, get_test_run_settings, initialize_provider_runtime
 from podcasts.tenp.basic_ai import BasicAI
 from podcasts.tenp.episode import Episode
+from podcasts.tenp.game_info import build_games, load_games, normalise, parse_next_game_block, save_games
+from podcasts.tenp.scores_snapshot import get_game_scores, get_league_table, snapshot_scores
 from podcasts.tenp.next_months_game_cache import NextMonthsGameCache
 from podcasts.tenp.page_constants import (
     COVER_FONT_COLOUR,
@@ -38,7 +40,15 @@ from podcasts.tenp.page_constants import (
 )
 from podcasts.tenp.pdf_writer import PDFWriter
 from podcasts.tenp.tenp_utils import TenPenceUtils
+from datetime import datetime
+
 from renderers.tenp_episode_renderer import TenPEpisodeRenderer
+from renderers.tenp_extra_pages_renderer import (
+    LEAGUE_BOOKMARK,
+    NEXT_GAME_BOOKMARK,
+    ROM_SUBMIT_BOOKMARK,
+    TenPExtraPagesRenderer,
+)
 
 configure_logging()
 logger = logging.getLogger(__name__)
@@ -53,9 +63,29 @@ class TenPGuideMain(BaseGuideMain):
         self._ai_disabled_notice_logged = False
 
     def build_context(self, episodes: list[Episode]) -> dict:
+        games = load_games()
+        try:
+            added, problems = build_games({int(e.episode_number): e for e in episodes}, games)
+            if added:
+                save_games(games)
+                logger.info("Added game info for episodes %s", added)
+            for problem in problems:
+                logger.warning("Game info needs a manual fix: %s", problem)
+        except Exception:  # never let missing game info stop the guide being built
+            logger.exception("Could not update game info; using what is saved")
+        snapshot_scores()
+        for episode in episodes:
+            episode.game = games.get(int(episode.episode_number))
+            episode.scores = _scores_for(episode)
+        league = get_league_table()
+        newest = max(episodes, key=lambda ep: int(ep.episode_number), default=None)
+        next_block = parse_next_game_block(newest.html_content or newest.summary) if newest else None
         return {
             "next_month_cache": NextMonthsGameCache(NEXT_MONTH_GAME_CACHE_LOCATION),
             "next_month_ai": BasicAI(),
+            "games": games,
+            "league": league,
+            "next_block": next_block,
         }
 
     def write_cover(self, cover_image: str) -> None:
@@ -74,10 +104,19 @@ class TenPGuideMain(BaseGuideMain):
 
     def write_toc(self, episodes: list[Episode], context: dict) -> None:
         cleaned_names = TenPenceUtils.replace_title_text(episodes)
-        episode_names = [
-            (cleaned_names[index], str(episode.episode_number))
-            for index, episode in enumerate(episodes)
-        ]
+        extras = []
+        if context.get("league"):
+            extras.append(("League table (at the end of the guide)", LEAGUE_BOOKMARK))
+        if context.get("next_block"):
+            extras.append(("Next month's game", NEXT_GAME_BOOKMARK))
+        extras.append(("ROM sources and how to submit your score", ROM_SUBMIT_BOOKMARK))
+        episode_names = list(extras)
+        for index, episode in enumerate(episodes):
+            episode_names.append((cleaned_names[index], str(episode.episode_number)))
+            if getattr(episode, "scores", None):
+                game = getattr(episode, "game", None)
+                name = game.title if game else episode.scores["name"].title()
+                episode_names.append((f"      High scores: {name}", f"{episode.episode_number}-scores"))
         self.write_standard_toc(
             episode_names,
             TOC_TEXT,
@@ -128,7 +167,27 @@ class TenPGuideMain(BaseGuideMain):
         renderer.render_episode_pages(self.writer, episodes)
 
     def write_feature_list(self, episodes: list[Episode], context: dict) -> None:
-        return
+        """Back-of-guide pages, each rendered once."""
+        extra = TenPExtraPagesRenderer()
+        if context.get("league"):
+            extra.render_league_table(self.writer, context["league"])
+        block = context.get("next_block")
+        if block:
+            match = next((g for g in context["games"].values() if normalise(g.title) == normalise(block["name"])), None)
+            extra.render_next_game(self.writer, block, match)
+        extra.render_rom_sources_and_submit(self.writer, (block or {}).get("deadline"))
+
+
+def _scores_for(episode: Episode) -> dict | None:
+    """The score table for this episode's game, taken from the month the episode was published."""
+    game = getattr(episode, "game", None)
+    if game is None:
+        return None
+    try:
+        month = datetime.strptime(episode.published, "%a, %d %b %Y").strftime("%Y-%m")
+    except ValueError:
+        return None
+    return get_game_scores(game.title, month)
 
 
 def _format_duration(raw: str) -> str:

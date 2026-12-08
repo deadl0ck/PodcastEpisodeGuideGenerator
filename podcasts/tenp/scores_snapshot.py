@@ -1,0 +1,138 @@
+"""Snapshots of the Ten Pence Arcade high-score tables, kept on disk.
+
+tenpencearcade.com/p/high-scores/ only ever shows the CURRENT month's game table and league table, so each
+table is saved the first time it is seen and refreshed only while the page still shows that month. Once the
+site moves on to a new month the old file is never touched again.
+
+Files: ``.cache/10P/scores/game-<YYYY-MM>-<game>.json`` and ``league-<YYYY-MM>.json``.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import time
+from datetime import datetime
+from pathlib import Path
+
+import requests
+from bs4 import BeautifulSoup
+
+from cache_paths import get_podcast_cache_root
+from podcasts.tenp.game_info import normalise
+
+logger = logging.getLogger(__name__)
+
+SCORES_URL = "https://www.tenpencearcade.com/p/high-scores/"
+HTTP_TIMEOUT = (10, 30)
+MIN_REFETCH_SECONDS = 6 * 3600   # cron runs twice a day; one look at the live page per run is plenty
+_MONTHS = {m: i for i, m in enumerate(
+    ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER",
+     "OCTOBER", "NOVEMBER", "DECEMBER"], start=1)}
+_HEADING = re.compile(r"^(?P<name>.+?)\s+(?P<kind>HIGH TABLE|HIGH SCORES|LEAGUE TABLE)\s*(?P<month>[A-Z]+\s+\d{4})?\s*$", re.I)
+
+
+def scores_dir() -> Path:
+    path = Path(get_podcast_cache_root("10P")) / "scores"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _month_key(label: str | None, fallback: datetime) -> str:
+    if label:
+        month, year = label.upper().split()
+        if month in _MONTHS:
+            return f"{int(year):04d}-{_MONTHS[month]:02d}"
+    return fallback.strftime("%Y-%m")
+
+
+def _ordinal(n: int) -> str:
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def parse_tables(page_html: str, now: datetime | None = None) -> list[dict]:
+    """Turn the page into ``[{"kind": "game"|"league", "name", "month", "columns", "rows"}]``."""
+    now = now or datetime.now()
+    tables: list[dict] = []
+    for table in BeautifulSoup(page_html, "html.parser").find_all("table"):
+        rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])] for tr in table.find_all("tr")]
+        rows = [r for r in rows if any(r)]
+        if len(rows) < 3:
+            continue
+        match = _HEADING.match(rows[0][0].strip())
+        if not match:
+            continue
+        league = match.group("kind").upper() == "LEAGUE TABLE"
+        columns = rows[1][:4]
+        body = [r for r in rows[2:] if len(r) >= 4]
+        if not league and len(rows[1]) == 3:     # older layout: PLAYER / POINTS / SCORE, no position column
+            columns = ["POS"] + rows[1][:3]
+            body = [[_ordinal(i + 1)] + r[:3] for i, r in enumerate(r for r in rows[2:] if len(r) >= 3)]
+        if not body:
+            continue
+        tables.append({
+            "kind": "league" if league else "game",
+            "name": "league" if league else match.group("name").strip(),
+            "month": _month_key(match.group("month"), now),
+            "columns": columns,
+            "rows": [r[:4] for r in body],
+        })
+    return tables
+
+
+def _path_for(table: dict) -> Path:
+    if table["kind"] == "league":
+        return scores_dir() / f"league-{table['month']}.json"
+    return scores_dir() / f"game-{table['month']}-{normalise(table['name'])}.json"
+
+
+def _write(path: Path, data: dict) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
+
+
+def snapshot_scores(page_html: str | None = None, force: bool = False) -> int:
+    """Save the tables currently on the site. Returns how many files were written or refreshed."""
+    stamp = scores_dir() / "_last_fetch"
+    if page_html is None:
+        if not force and stamp.exists() and time.time() - stamp.stat().st_mtime < MIN_REFETCH_SECONDS:
+            return 0
+        try:
+            response = requests.get(SCORES_URL, timeout=HTTP_TIMEOUT, headers={"User-Agent": "Mozilla/5.0"})
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            logger.warning("High-score page fetch failed (%s); using saved snapshots", exc)
+            return 0
+        page_html = response.text
+        stamp.touch()
+    written = 0
+    for table in parse_tables(page_html):
+        path = _path_for(table)
+        if path.exists() and json.loads(path.read_text(encoding="utf-8")).get("rows") == table["rows"]:
+            continue
+        _write(path, table)
+        written += 1
+        logger.info("Saved %s scores for %s %s (%s rows)", table["kind"], table["name"], table["month"], len(table["rows"]))
+    return written
+
+
+def get_game_scores(game_title: str, month: str | None = None) -> dict | None:
+    """Saved score table for a game, matched loosely by name.
+
+    With ``month`` ("YYYY-MM") only that month's table is returned, so a game covered twice gets the right
+    one each time. Without it, the latest table is returned.
+    """
+    key = normalise(game_title)
+    for path in sorted(scores_dir().glob("game-*.json"), reverse=True):
+        _, year, mon, table_key = path.stem.split("-", 3)
+        if table_key == key and (month is None or f"{year}-{mon}" == month):
+            return json.loads(path.read_text(encoding="utf-8"))
+    return None
+
+
+def get_league_table() -> dict | None:
+    """Most recent saved league table, or None."""
+    files = sorted(scores_dir().glob("league-*.json"), reverse=True)
+    return json.loads(files[0].read_text(encoding="utf-8")) if files else None

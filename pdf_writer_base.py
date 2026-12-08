@@ -401,7 +401,7 @@ class BasePDFWriter:
             self.canvas.linkURL(link_url, link_rect, relative=0, thickness=0)
 
     def insert_image_from_url_centred(
-        self, url: str, required_height: int, link_url: str | None = None
+        self, url: str, required_height: int, link_url: str | None = None, y: float | None = None
     ) -> None:
         """Download (or load from cache) an image, scale it to required_height
         preserving aspect ratio, then centre it horizontally on the current page."""
@@ -432,7 +432,7 @@ class BasePDFWriter:
 
         page_width, page_height = A4
         image_x = (page_width - width_size) / 2
-        image_y = (page_height - required_height) / 2
+        image_y = (page_height - required_height) / 2 if y is None else y
         self.canvas.drawImage(
             resized_image, image_x, image_y, width_size, required_height,
             preserveAspectRatio=True, showBoundary=False,
@@ -465,7 +465,7 @@ class BasePDFWriter:
         current_y -= toc_spacing_delta
 
         for episode in episodes:
-            if current_y == 0:
+            if current_y <= 0:
                 current_y = PAGE_HEIGHT - 1
                 self.new_page()
 

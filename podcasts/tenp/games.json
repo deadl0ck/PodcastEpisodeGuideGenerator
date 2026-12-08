@@ -1,0 +1,374 @@
+{
+  "200": {
+    "title": "Balloon Fight",
+    "rom": "pc_bfght",
+    "mame_title": "Balloon Fight (PlayChoice-10)",
+    "developer": "Nintendo",
+    "year": "1984",
+    "settings": []
+  },
+  "201": {
+    "title": "Ghosts 'N Goblins",
+    "rom": "gng",
+    "mame_title": "Ghosts'n Goblins (World? set 1)",
+    "developer": "Capcom",
+    "year": "1985",
+    "settings": []
+  },
+  "203": {
+    "title": "Fighting Hawk",
+    "rom": "fhawk",
+    "mame_title": "Fighting Hawk (World)",
+    "developer": "Taito Corporation Japan",
+    "year": "1988",
+    "settings": []
+  },
+  "204": {
+    "title": "Yie Ar Kung-Fu",
+    "rom": "yiear",
+    "mame_title": "Yie Ar Kung-Fu (program code I)",
+    "developer": "Konami",
+    "year": "1985",
+    "settings": [
+      "DIFFICULTY: Normal",
+      "LIVES: 1 (yes, 1!)",
+      "EXTRA LIVES AT 30,000, 80,000",
+      "(These are the default settings)",
+      "GET YOUR SCORES IN BY",
+      "SATURDAY 14th SEPTEMBER 5PM UK TIME"
+    ]
+  },
+  "205": {
+    "title": "Rompers",
+    "rom": "rompers",
+    "mame_title": "Rompers (Japan)",
+    "developer": "Namco",
+    "year": "1989",
+    "settings": [
+      "ROM is 'rompers' (Japan New Version Rev B)",
+      "Difficulty Settings are DEFAULT"
+    ]
+  },
+  "206": {
+    "title": "Demon Front",
+    "rom": "dmnfrnt",
+    "mame_title": "Demon Front (68k label V105, ROM M105XX 08/05/02) (ARM label V105, ROM 08/05/02 S105XX)",
+    "developer": "IGS",
+    "year": "2002",
+    "settings": [
+      "ROM - dmnfrnt (Look for ROM V105, or’ M105’ on the boot up screen)",
+      "(The default ROM is V105, but best to check)",
+      "LIFES - 3 (default)",
+      "DIFFICULTY - NORMAL (default)"
+    ]
+  },
+  "207": {
+    "title": "Spelunker",
+    "rom": "spelunkr",
+    "mame_title": "Spelunker",
+    "developer": "Irem (licensed from Broderbund)",
+    "year": "1985",
+    "settings": [
+      "LIVES: 3 (default)",
+      "ENERGY DECREASE: Slow (default)",
+      "GET YOUR SCORES IN BY SATURDAY 14th DECEMBER 17:00 UK TIME."
+    ]
+  },
+  "208": {
+    "title": "Olly Alpha 1 Interview",
+    "rom": "",
+    "mame_title": "",
+    "developer": "",
+    "year": "",
+    "settings": []
+  },
+  "209": {
+    "title": "Vapor Trail",
+    "rom": "vaportra",
+    "mame_title": "Vapor Trail - Hyper Offence Formation (World revision 1)",
+    "developer": "Data East Corporation",
+    "year": "1989",
+    "settings": []
+  },
+  "210": {
+    "title": "Nibbler",
+    "rom": "nibbler",
+    "mame_title": "Nibbler (set 1)",
+    "developer": "Rock-ola",
+    "year": "1982",
+    "settings": [
+      "4-WAY STICK",
+      "Lives: 3 (DEFAULT)",
+      "Extra Life after every 4 waves? (this is not mentioned in the DIPs but is on the title screen)",
+      "Difficulty: Easy (DEFAULT)"
+    ]
+  },
+  "211": {
+    "title": "Section Z",
+    "rom": "sectionz",
+    "mame_title": "Section Z (set 1)",
+    "developer": "Capcom",
+    "year": "1985",
+    "settings": [
+      "8 way stick and two buttons: fire and reverse direction",
+      "DEFAULT SETTINGS",
+      "Lives: 3",
+      "Difficulty: Normal",
+      "Bonus Life at 20K, 50K, and every 50K thereafter.",
+      "NO CONTINUES"
+    ]
+  },
+  "212": {
+    "title": "Strider",
+    "rom": "strider",
+    "mame_title": "Strider (US)",
+    "developer": "Capcom",
+    "year": "1989",
+    "settings": []
+  },
+  "213": {
+    "title": "Nitro Ball",
+    "rom": "nitrobal",
+    "mame_title": "Nitro Ball (US)",
+    "developer": "Data East Corporation",
+    "year": "1992",
+    "settings": []
+  },
+  "214": {
+    "title": "Jump Coaster",
+    "rom": "jumpcoas",
+    "mame_title": "Jump Coaster",
+    "developer": "Kaneko",
+    "year": "1983",
+    "settings": [
+      "LIVES: 3",
+      "(no difficulty settings)"
+    ]
+  },
+  "215": {
+    "title": "Shinobi",
+    "rom": "mt_shnbi",
+    "mame_title": "MegaTech: Shinobi",
+    "developer": "Sega",
+    "year": "1989",
+    "settings": []
+  },
+  "216": {
+    "title": "Jr. Pac-Man",
+    "rom": "jrpacman",
+    "mame_title": "Jr. Pac-Man (11/9/83)",
+    "developer": "Bally Midway",
+    "year": "1983",
+    "settings": [
+      "CONTROLS: 4-way stick",
+      "LIVES: 3",
+      "BONUS LIFE: 10,000",
+      "(If you're running a Raspberry Pi the Bonus Life may be set to 20,000; change it in the Dip Switch Settings)",
+      "DIFFICULTY: NORMAL"
+    ]
+  },
+  "217": {
+    "title": "Hopper Robo",
+    "rom": "hopprobo",
+    "mame_title": "Hopper Robo",
+    "developer": "Sega",
+    "year": "1983",
+    "settings": [
+      "Joystick & One Button: Jump and Climb",
+      "ALL DEFAULT SETTINGS",
+      "LIVES: 3",
+      "BONUS LIFE: 20,000 & 50,000"
+    ]
+  },
+  "218": {
+    "title": "Tiger Road",
+    "rom": "tigeroad",
+    "mame_title": "Tiger Road (US)",
+    "developer": "Capcom",
+    "year": "1987",
+    "settings": [
+      "8 way stick & 2 buttons: Jump & Attack",
+      "DEFAULT SETTINGS",
+      "Lives : 3",
+      "Bonus Lives, 20,000, 70,000, every 70,000",
+      "Difficulty: Normal"
+    ]
+  },
+  "219": {
+    "title": "Dogyuun",
+    "rom": "dogyuun",
+    "mame_title": "Dogyuun",
+    "developer": "Toaplan",
+    "year": "1992",
+    "settings": []
+  },
+  "220": {
+    "title": "Prehistoric Isle 2",
+    "rom": "preisle2",
+    "mame_title": "Prehistoric Isle 2",
+    "developer": "Yumekobo",
+    "year": "1999",
+    "settings": [
+      "DIFFICULTY: 4 (Normal)",
+      "LIVES: 3",
+      "**ALL DEFAULT SETTINGS**"
+    ]
+  },
+  "221": {
+    "title": "Salamander",
+    "rom": "salamand",
+    "mame_title": "Salamander",
+    "developer": "Konami",
+    "year": "1986",
+    "settings": [
+      "LIVES: 3",
+      "DIFFICULTY: Normal",
+      "THESE ARE THE DEFAULT SETTINGS"
+    ]
+  },
+  "222": {
+    "title": "Congo Bongo",
+    "rom": "congo",
+    "mame_title": "Congo Bongo",
+    "developer": "Sega",
+    "year": "1983",
+    "settings": []
+  },
+  "223": {
+    "title": "Pop Flamer",
+    "rom": "popflame",
+    "mame_title": "Pop Flamer (protected)",
+    "developer": "Jaleco",
+    "year": "1982",
+    "settings": [
+      "4-way stick and 1 button",
+      "Lives: 3",
+      "Bonus Life: 30,000",
+      "Difficulty: Easy",
+      "**ALL DEFAULT SETTINGS**"
+    ]
+  },
+  "224": {
+    "title": "Galaga",
+    "rom": "galaga",
+    "mame_title": "Galaga (Namco)",
+    "developer": "Namco",
+    "year": "1981",
+    "settings": [
+      "DIFFICULTY: Easy",
+      "BONUS LIFE: 20,000, 70,000, 70,000+",
+      "LIVES: 3",
+      "**THESE ARE DEFAULT SETTINGS**"
+    ]
+  },
+  "225": {
+    "title": "The Speed Rumbler",
+    "rom": "srumbler",
+    "mame_title": "The Speed Rumbler (set 1)",
+    "developer": "Capcom",
+    "year": "1986",
+    "settings": [
+      "LIVES: 3",
+      "BONUS LIFE: 30K, 80K, every 80K",
+      "DIFFICULTY: Normal",
+      "**ALL DEFAULT SETTINGS**"
+    ]
+  },
+  "226": {
+    "title": "Dead Connection",
+    "rom": "deadconx",
+    "mame_title": "Dead Connection (World)",
+    "developer": "Taito Corporation Japan",
+    "year": "1992",
+    "settings": [
+      "Controls: 8-way & 2 buttons: Fire & Roll",
+      "Number Of Enemies: 30",
+      "Life Meter: 10"
+    ]
+  },
+  "227": {
+    "title": "Metal Slug",
+    "rom": "mslug",
+    "mame_title": "Metal Slug - Super Vehicle-001",
+    "developer": "Nazca",
+    "year": "1996",
+    "settings": []
+  },
+  "228": {
+    "title": "Joe & Mac Returns",
+    "rom": "joemacr",
+    "mame_title": "Joe _ Mac Returns (World, Version 1.1, 1994.05.27)",
+    "developer": "Data East",
+    "year": "1994",
+    "settings": [
+      "DIFFICULTY: Medium",
+      "LIVES: 3",
+      "**THESE ARE DEFAULT SETTINGS**"
+    ]
+  },
+  "229": {
+    "title": "Dangerous Seed",
+    "rom": "dangseed",
+    "mame_title": "Dangerous Seed (Japan)",
+    "developer": "Namco",
+    "year": "1989",
+    "settings": [
+      "SHOT: RAPID",
+      "DIFFICULTY: NORMAL",
+      "***ALL DEFAULT SETTINGS (these can be viewed in the service menu)***",
+      "SCORE SUBMISSION DEADLINE: SATURDAY 22ND AUGUST 2026 5PM UK TIME"
+    ]
+  },
+  "230": {
+    "title": "Steel Force",
+    "rom": "stlforce",
+    "mame_title": "Steel Force",
+    "developer": "Electronic Devices Italy / Ecogames S.L. Spain",
+    "year": "1994",
+    "settings": [
+      "LIVES: 3",
+      "No Settings",
+      "1 Button"
+    ]
+  },
+  "231": {
+    "title": "Anteater",
+    "rom": "anteater",
+    "mame_title": "Anteater",
+    "developer": "Stern Electronics (Tago license)",
+    "year": "1982",
+    "settings": [
+      "4-way stick & 1 button (tongue)",
+      "LIVES: 3",
+      "DIFFICULTY: N/A",
+      "EXTRA LIFE: every 20,000"
+    ]
+  },
+  "232": {
+    "title": "Exerion",
+    "rom": "exerion",
+    "mame_title": "Exerion",
+    "developer": "Jaleco",
+    "year": "1983",
+    "settings": [
+      "Lives: 3",
+      "Bonus Life: 10,000",
+      "Difficulty: Easy",
+      "***THESE ARE DEFAULT SETTINGS**"
+    ]
+  },
+  "233": {
+    "title": "Ordyne",
+    "rom": "ordyne",
+    "mame_title": "Ordyne (Japan, English Version)",
+    "developer": "Namco",
+    "year": "1988",
+    "settings": [
+      "GAME SETTINGS: ALL SETTINGS DEFAULT (BUT YOU CAN VIEW THEM IN THE HIDDEN SERVICE MENU)",
+      "TYPE B",
+      "3 LEFT",
+      "EXTEND B",
+      "RANK STANDARD"
+    ]
+  }
+}

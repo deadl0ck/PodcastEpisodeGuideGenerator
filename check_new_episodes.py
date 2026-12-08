@@ -165,6 +165,15 @@ def _process(key: str, latest: str, upload: bool) -> bool:
     return _run([str(uploader_python), "upload_and_purge.py", key], UPLOADER_DIR, UPLOAD_TIMEOUT_SECONDS)
 
 
+def _snapshot_10p_scores() -> None:
+    """The 10P site only shows the current month's scores, so save them on every check (cheap, throttled)."""
+    try:
+        from podcasts.tenp.scores_snapshot import snapshot_scores
+        snapshot_scores()
+    except Exception:  # a scores problem must never stop the episode checks
+        logger.exception("10P score snapshot failed")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate (and optionally upload) guides when a new episode appears.")
     parser.add_argument("--podcasts", default="all", help=f"Comma-separated keys from {', '.join(SUPPORTED)}, or 'all'.")
@@ -178,6 +187,9 @@ def main() -> int:
     unknown = [k for k in keys if k not in PROBES]
     if unknown:
         parser.error(f"Unknown podcast(s): {', '.join(unknown)}")
+
+    if "10p" in keys and not args.check_only:
+        _snapshot_10p_scores()
 
     state = _load_state()
     failures = 0
