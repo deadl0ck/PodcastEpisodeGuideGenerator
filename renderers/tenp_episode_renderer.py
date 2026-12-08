@@ -63,12 +63,16 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
 
         self._draw_game_panel(c, episode)
 
-        c.setFillColor(d.INK)
-        c.setFont(d.FONT_BOLD, 11)
-        c.drawCentredString(d.PAGE_W / 2, 148, f"Aired {episode.published_display}   |   Duration {episode.duration}")
         next_month = getattr(episode, "next_month_game", "No Game")
-        c.setFont(d.FONT, 11)
-        c.drawCentredString(d.PAGE_W / 2, 128, f"Next month's game: {next_month}")
+        deadline = getattr(episode, "next_game_deadline", "")
+        lines = [("Next month's game: ", next_month)]
+        if deadline:
+            lines.append(("Submission Deadline: ", d.tidy_deadline(deadline)))
+        lines += [("Aired: ", episode.published_display), ("Duration: ", episode.duration)]
+        y = 150
+        for label, value in lines:
+            self._label_line(c, label, value, y)
+            y -= 17
 
         c.setFillColor(d.MUTED)
         c.setFont(d.FONT, 8.5)
@@ -77,6 +81,19 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
         writer.insert_jump_to_toc_link()
         d.footer(c)
         writer.new_page()
+
+    @staticmethod
+    def _label_line(c: Any, label: str, value: str, y: float) -> None:
+        """Centred line with a bold label followed by a normal-weight value."""
+        from reportlab.pdfbase.pdfmetrics import stringWidth
+        size = 11
+        total = stringWidth(label, d.FONT_BOLD, size) + stringWidth(value, d.FONT, size)
+        x = (d.PAGE_W - total) / 2
+        c.setFillColor(d.INK)
+        c.setFont(d.FONT_BOLD, size)
+        c.drawString(x, y, label)
+        c.setFont(d.FONT, size)
+        c.drawString(x + stringWidth(label, d.FONT_BOLD, size), y, value)
 
     def _draw_game_panel(self, c: Any, episode: Any) -> None:
         game = getattr(episode, "game", None)

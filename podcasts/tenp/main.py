@@ -77,6 +77,8 @@ class TenPGuideMain(BaseGuideMain):
         snapshot_scores()
         for episode in episodes:
             episode.game = games.get(int(episode.episode_number))
+            upcoming = games.get(int(episode.episode_number) + 1)
+            episode.next_game_deadline = upcoming.deadline if upcoming else ""
             episode.scores = _scores_for(episode)
         league = get_league_table()
         newest = max(episodes, key=lambda ep: int(ep.episode_number), default=None)

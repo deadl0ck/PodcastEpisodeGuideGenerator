@@ -38,6 +38,7 @@ class GameInfo:
     developer: str = ""
     year: str = ""
     settings: list[str] = field(default_factory=list)
+    deadline: str = ""        # score submission deadline, from the notes that announced this game
 
 
 def to_lines(markup: str) -> list[str]:
@@ -152,6 +153,18 @@ def mame_dat_text() -> str:
     return cache.read_text(encoding="utf-8", errors="replace")
 
 
+def fill_deadlines(episodes: dict[int, object], games: dict[int, GameInfo]) -> None:
+    """Give existing entries their submission deadline (found in the previous episode's notes) if missing."""
+    for number, game in games.items():
+        previous = episodes.get(number - 1)
+        if game.deadline or previous is None:
+            continue
+        block = parse_next_game_block(previous.html_content or previous.summary)
+        if block and block["deadline"] and normalise(block["name"]) == normalise(game.title):
+            game.deadline = block["deadline"]
+        game.settings = [ln for ln in game.settings if not re.match(r"(?i)score submission deadline", ln)]
+
+
 def build_games(episodes: dict[int, object], games: dict[int, GameInfo], force: bool = False) -> tuple[list[int], list[str]]:
     """Add missing games to ``games`` in place. ``episodes`` maps number -> episode with title/html_content.
 
@@ -161,6 +174,7 @@ def build_games(episodes: dict[int, object], games: dict[int, GameInfo], force: 
     it before that episode exists. Returns (numbers added, problems to check by hand).
     """
     wanted: dict[int, dict] = {}
+    fill_deadlines(episodes, games)
     for number in sorted(episodes):
         if number in games and not force:
             continue
@@ -186,7 +200,8 @@ def build_games(episodes: dict[int, object], games: dict[int, GameInfo], force: 
         info = mame.get(item["rom"], {})
         games[number] = GameInfo(title=item["title"], rom=item["rom"], mame_title=info.get("mame_title", ""),
                                  developer=info.get("developer", ""), year=info.get("year", ""),
-                                 settings=(item["block"] or {}).get("settings", []))
+                                 settings=(item["block"] or {}).get("settings", []),
+                                 deadline=(item["block"] or {}).get("deadline", ""))
         if not info:
             problems.append(f'{number} "{item["title"]}" (rom "{item["rom"]}"): not in MAME.dat, add by hand')
     return sorted(wanted), problems

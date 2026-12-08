@@ -5,7 +5,8 @@
     "mame_title": "Balloon Fight (PlayChoice-10)",
     "developer": "Nintendo",
     "year": "1984",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "201": {
     "title": "Ghosts 'N Goblins",
@@ -13,7 +14,8 @@
     "mame_title": "Ghosts'n Goblins (World? set 1)",
     "developer": "Capcom",
     "year": "1985",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "203": {
     "title": "Fighting Hawk",
@@ -21,7 +23,8 @@
     "mame_title": "Fighting Hawk (World)",
     "developer": "Taito Corporation Japan",
     "year": "1988",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "204": {
     "title": "Yie Ar Kung-Fu",
@@ -36,7 +39,8 @@
       "(These are the default settings)",
       "GET YOUR SCORES IN BY",
       "SATURDAY 14th SEPTEMBER 5PM UK TIME"
-    ]
+    ],
+    "deadline": ""
   },
   "205": {
     "title": "Rompers",
@@ -47,7 +51,8 @@
     "settings": [
       "ROM is 'rompers' (Japan New Version Rev B)",
       "Difficulty Settings are DEFAULT"
-    ]
+    ],
+    "deadline": ""
   },
   "206": {
     "title": "Demon Front",
@@ -60,7 +65,8 @@
       "(The default ROM is V105, but best to check)",
       "LIFES - 3 (default)",
       "DIFFICULTY - NORMAL (default)"
-    ]
+    ],
+    "deadline": ""
   },
   "207": {
     "title": "Spelunker",
@@ -72,7 +78,8 @@
       "LIVES: 3 (default)",
       "ENERGY DECREASE: Slow (default)",
       "GET YOUR SCORES IN BY SATURDAY 14th DECEMBER 17:00 UK TIME."
-    ]
+    ],
+    "deadline": ""
   },
   "208": {
     "title": "Olly Alpha 1 Interview",
@@ -80,7 +87,8 @@
     "mame_title": "",
     "developer": "",
     "year": "",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "209": {
     "title": "Vapor Trail",
@@ -88,7 +96,8 @@
     "mame_title": "Vapor Trail - Hyper Offence Formation (World revision 1)",
     "developer": "Data East Corporation",
     "year": "1989",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "210": {
     "title": "Nibbler",
@@ -101,7 +110,8 @@
       "Lives: 3 (DEFAULT)",
       "Extra Life after every 4 waves? (this is not mentioned in the DIPs but is on the title screen)",
       "Difficulty: Easy (DEFAULT)"
-    ]
+    ],
+    "deadline": "SATURDAY 15th FEB 5PM UK TIME."
   },
   "211": {
     "title": "Section Z",
@@ -116,7 +126,8 @@
       "Difficulty: Normal",
       "Bonus Life at 20K, 50K, and every 50K thereafter.",
       "NO CONTINUES"
-    ]
+    ],
+    "deadline": "SATURDAY 15th MARCH 5PM UK TIME."
   },
   "212": {
     "title": "Strider",
@@ -124,7 +135,8 @@
     "mame_title": "Strider (US)",
     "developer": "Capcom",
     "year": "1989",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "213": {
     "title": "Nitro Ball",
@@ -132,7 +144,8 @@
     "mame_title": "Nitro Ball (US)",
     "developer": "Data East Corporation",
     "year": "1992",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "214": {
     "title": "Jump Coaster",
@@ -143,7 +156,8 @@
     "settings": [
       "LIVES: 3",
       "(no difficulty settings)"
-    ]
+    ],
+    "deadline": ""
   },
   "215": {
     "title": "Shinobi",
@@ -151,7 +165,8 @@
     "mame_title": "MegaTech: Shinobi",
     "developer": "Sega",
     "year": "1989",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "216": {
     "title": "Jr. Pac-Man",
@@ -165,7 +180,8 @@
       "BONUS LIFE: 10,000",
       "(If you're running a Raspberry Pi the Bonus Life may be set to 20,000; change it in the Dip Switch Settings)",
       "DIFFICULTY: NORMAL"
-    ]
+    ],
+    "deadline": "SATURDAY 2ND AUGUST 5PM UK TIME**"
   },
   "217": {
     "title": "Hopper Robo",
@@ -178,7 +194,8 @@
       "ALL DEFAULT SETTINGS",
       "LIVES: 3",
       "BONUS LIFE: 20,000 & 50,000"
-    ]
+    ],
+    "deadline": "SATURDAY 6TH SEPTEMBER 5PM UK TIME."
   },
   "218": {
     "title": "Tiger Road",
@@ -192,7 +209,8 @@
       "Lives : 3",
       "Bonus Lives, 20,000, 70,000, every 70,000",
       "Difficulty: Normal"
-    ]
+    ],
+    "deadline": "SATURDAY 4TH OCTOBER 5PM UK TIME."
   },
   "219": {
     "title": "Dogyuun",
@@ -200,7 +218,8 @@
     "mame_title": "Dogyuun",
     "developer": "Toaplan",
     "year": "1992",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "220": {
     "title": "Prehistoric Isle 2",
@@ -212,7 +231,8 @@
       "DIFFICULTY: 4 (Normal)",
       "LIVES: 3",
       "**ALL DEFAULT SETTINGS**"
-    ]
+    ],
+    "deadline": "SATURDAY 13TH DECEMBER 5PM UK TIME."
   },
   "221": {
     "title": "Salamander",
@@ -224,7 +244,8 @@
       "LIVES: 3",
       "DIFFICULTY: Normal",
       "THESE ARE THE DEFAULT SETTINGS"
-    ]
+    ],
+    "deadline": "SATURDAY 10TH JANUARY 2026 5PM UK TIME."
   },
   "222": {
     "title": "Congo Bongo",
@@ -232,7 +253,8 @@
     "mame_title": "Congo Bongo",
     "developer": "Sega",
     "year": "1983",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "223": {
     "title": "Pop Flamer",
@@ -246,7 +268,8 @@
       "Bonus Life: 30,000",
       "Difficulty: Easy",
       "**ALL DEFAULT SETTINGS**"
-    ]
+    ],
+    "deadline": "SATURDAY 7th MARCH 5PM UK TIME."
   },
   "224": {
     "title": "Galaga",
@@ -259,7 +282,8 @@
       "BONUS LIFE: 20,000, 70,000, 70,000+",
       "LIVES: 3",
       "**THESE ARE DEFAULT SETTINGS**"
-    ]
+    ],
+    "deadline": "SATURDAY 04TH APRIL 2026 5PM UK TIME."
   },
   "225": {
     "title": "The Speed Rumbler",
@@ -272,7 +296,8 @@
       "BONUS LIFE: 30K, 80K, every 80K",
       "DIFFICULTY: Normal",
       "**ALL DEFAULT SETTINGS**"
-    ]
+    ],
+    "deadline": "SATURDAY 02ND MAY 2026 5PM UK TIME."
   },
   "226": {
     "title": "Dead Connection",
@@ -284,7 +309,8 @@
       "Controls: 8-way & 2 buttons: Fire & Roll",
       "Number Of Enemies: 30",
       "Life Meter: 10"
-    ]
+    ],
+    "deadline": "SATURDAY 30th MAY 2026 5PM UK TIME."
   },
   "227": {
     "title": "Metal Slug",
@@ -292,7 +318,8 @@
     "mame_title": "Metal Slug - Super Vehicle-001",
     "developer": "Nazca",
     "year": "1996",
-    "settings": []
+    "settings": [],
+    "deadline": ""
   },
   "228": {
     "title": "Joe & Mac Returns",
@@ -304,7 +331,8 @@
       "DIFFICULTY: Medium",
       "LIVES: 3",
       "**THESE ARE DEFAULT SETTINGS**"
-    ]
+    ],
+    "deadline": "SATURDAY 25th JULY 5PM UK TIME."
   },
   "229": {
     "title": "Dangerous Seed",
@@ -315,9 +343,9 @@
     "settings": [
       "SHOT: RAPID",
       "DIFFICULTY: NORMAL",
-      "***ALL DEFAULT SETTINGS (these can be viewed in the service menu)***",
-      "SCORE SUBMISSION DEADLINE: SATURDAY 22ND AUGUST 2026 5PM UK TIME"
-    ]
+      "***ALL DEFAULT SETTINGS (these can be viewed in the service menu)***"
+    ],
+    "deadline": "SATURDAY 22ND AUGUST 2026 5PM UK TIME"
   },
   "230": {
     "title": "Steel Force",
@@ -329,7 +357,8 @@
       "LIVES: 3",
       "No Settings",
       "1 Button"
-    ]
+    ],
+    "deadline": ""
   },
   "231": {
     "title": "Anteater",
@@ -342,7 +371,8 @@
       "LIVES: 3",
       "DIFFICULTY: N/A",
       "EXTRA LIFE: every 20,000"
-    ]
+    ],
+    "deadline": "SATURDAY 24TH OCTOBER 5PM UK TIME."
   },
   "232": {
     "title": "Exerion",
@@ -355,7 +385,8 @@
       "Bonus Life: 10,000",
       "Difficulty: Easy",
       "***THESE ARE DEFAULT SETTINGS**"
-    ]
+    ],
+    "deadline": "SATURDAY 21ST NOVEMBER 2026 5PM UK TIME."
   },
   "233": {
     "title": "Ordyne",
@@ -369,6 +400,7 @@
       "3 LEFT",
       "EXTEND B",
       "RANK STANDARD"
-    ]
+    ],
+    "deadline": "SATURDAY 19th DECEMBER 2026 5PM UK TIME."
   }
 }
