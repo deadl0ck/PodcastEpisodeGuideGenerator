@@ -1,6 +1,7 @@
 """One-off pages at the back of the Ten Pence Arcade guide: league table, next game, ways to play and how to submit."""
 from __future__ import annotations
 
+from reportlab.lib import colors
 import logging
 from typing import Any
 
@@ -14,6 +15,7 @@ LEAGUE_BOOKMARK = "league-table"
 NEXT_GAME_BOOKMARK = "next-game"
 WAYS_TO_PLAY_BOOKMARK = "ways-to-play"
 SITE_URL = "https://www.tenpencearcade.com/"
+PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.rumzcorp.arcadesidekick"
 EMAIL = "biscuits@tenpencearcade.com"
 
 
@@ -74,6 +76,36 @@ class TenPExtraPagesRenderer:
         d.footer(c)
         writer.new_page()
 
+    @staticmethod
+    def _play_badge(c: Any, x: float, y: float, w: float = 130, h: float = 38) -> None:
+        """Draw a 'Get it on Google Play' style button that links to the Sidekick app."""
+        c.setFillColor(colors.black)
+        c.setStrokeColor(colors.HexColor("#A6A6A6"))
+        c.setLineWidth(0.8)
+        c.roundRect(x, y, w, h, 6, stroke=1, fill=1)
+        # Play triangle in the four Google colours
+        tx, ty, th, tw = x + 10, y + 7, h - 14, h - 16
+        mid = ty + th / 2
+        for col, pts in (
+            ("#00D7FE", [(tx, ty + th), (tx, ty), (tx + tw * 0.55, mid)]),
+            ("#00F076", [(tx, ty + th), (tx + tw * 0.55, mid), (tx + tw * 0.8, mid + th * 0.14), (tx + tw * 0.35, ty + th * 0.9)]),
+            ("#FFCE00", [(tx + tw * 0.55, mid), (tx + tw * 0.8, mid + th * 0.14), (tx + tw, mid), (tx + tw * 0.8, mid - th * 0.14)]),
+            ("#FF3A44", [(tx, ty), (tx + tw * 0.55, mid), (tx + tw * 0.8, mid - th * 0.14), (tx + tw * 0.35, ty + th * 0.1)]),
+        ):
+            path = c.beginPath()
+            path.moveTo(*pts[0])
+            for pt in pts[1:]:
+                path.lineTo(*pt)
+            path.close()
+            c.setFillColor(colors.HexColor(col))
+            c.drawPath(path, stroke=0, fill=1)
+        c.setFillColor(colors.white)
+        c.setFont(d.FONT, 6.5)
+        c.drawString(x + 42, y + h - 14, "GET IT ON")
+        c.setFont(d.FONT_BOLD, 11.5)
+        c.drawString(x + 42, y + 8, "Google Play")
+        c.linkURL(PLAY_STORE_URL, (x, y, x + w, y + h), relative=0, thickness=0)
+
     def render_ways_to_play_and_submit(self, writer: Any, deadline: str | None) -> None:
         writer.create_bookmark(WAYS_TO_PLAY_BOOKMARK)
         c = writer.canvas
@@ -86,7 +118,7 @@ class TenPExtraPagesRenderer:
         y = d.wrapped(c, "Play the month's game on whichever of these suits you. The podcast mentions them every month:",
                       d.MARGIN + 20, 708, d.CONTENT_W - 40, d.FONT, 10.5, 14.5, d.INK)
         y -= 8
-        for source in ("MAME", "Nintendo Switch", "Evercade", "Raspberry Pi", "Antstream"):
+        for source in ("MAME", "Nintendo Switch", "Evercade", "Raspberry Pi"):
             c.setFillColor(d.ACCENT)
             c.circle(d.MARGIN + 28, y + 3.5, 2.5, stroke=0, fill=1)
             c.setFillColor(d.INK)
@@ -117,6 +149,8 @@ class TenPExtraPagesRenderer:
             c.setFillColor(d.INK)
             c.setFont(d.FONT, 10.5)
             c.drawString(d.MARGIN + 54, y - 11, detail)
+            if title == "Sidekick app":
+                self._play_badge(c, d.MARGIN + d.CONTENT_W - 20 - 130, y - 14)
             y -= 52
         c.linkURL("mailto:" + EMAIL, (d.MARGIN + 54, y + 52 - 16, d.MARGIN + 54 + 200, y + 52 - 6), relative=0, thickness=0)
         if deadline:
