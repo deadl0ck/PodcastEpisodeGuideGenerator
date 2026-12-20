@@ -608,12 +608,18 @@ The run never fails solely because Gemini extraction fails.
 Besides the episode pages, the 10P guide has:
 - **Game info panel** on each episode page: developer, year, ROM, settings and a screenshot, then next month's game, submission deadline, aired date and duration.
 - **Scores page** after each episode with a table, linked from the contents ("Click here for scores").
-- **League table**, **next month's game**, **ways to play and how to submit** (with a Google Play button for the Sidekick app).
+- **Next Month's Game - <name>** as the first page after the contents; **league table** and **ways to play and how to submit** (with a Google Play button for the Sidekick app) after the episodes.
+- **Full Game List** between the episodes and About: one page per game played, A to Z, in the same layout as next month's game (name, developer logo, ROM, settings, fun facts and tips, and up to four images). Entries with no ROM (e.g. an interview) are left out, and so is a game whose episode has not aired.
+- Episode titles read `Nov 26 - Episode 232 - Exerion` (month and year from the Aired date); the contents show date, episode and game as aligned columns (`TocRow` in `pdf_writer_base.py`).
 - **About the podcast and Our Links**, and **Show Links** from every episode's notes (episodes with a "SHOW LINKS" heading).
 
 Data and caches (all under `.cache/10P/`, nothing is fetched twice):
 - `podcasts/tenp/games.json` (committed): per-episode game facts. Extended automatically for new episodes; fix wrong entries by hand. `scripts/build_game_info.py` shows what needs checking.
-- Game list from libretro `MAME.dat`; screenshots from the libretro-thumbnails GitHub repo (`games/`, with 30-day retry markers for misses).
+- Game list from libretro `MAME.dat`; images from the libretro-thumbnails GitHub repos (`games/`, with 30-day retry markers for misses): gameplay, title, flyer and game logo from `MAME`, plus a second gameplay shot from `FBNeo_-_Arcade_Games`. A second shot that shows the same picture as the first (`same_picture`) is dropped. Four images per page, chosen gameplay, title, more gameplay, cabinet, control panel, flyer, logo.
+- Optional hand-supplied photos: `.cache/10P/games/manual/<rom>.cabinet.png` and `<rom>.cpanel.png` (no automatic source exists; they take priority over flyer and logo).
+- `podcasts/tenp/game_facts.json` (committed): fun facts and tips per ROM, from Wikipedia and similar; games without an entry just show no panel.
+- `podcasts/tenp/company_logos/` (committed): developer logos, named after the company in lower case (`capcom.png`), matched to the start of the game's developer text; add a PNG to cover a new company.
+- The "Next show's game" block can carry a credit line such as "Alex's Pick" before the game name; the parser skips it. All 10P games are arcade games: trust the notes' `ROM:` line.
 - Scores are snapshotted from the site's High Scores page (at most every 6 hours, past months frozen). `scripts/backfill_scores_wayback.py` recovers older months from the Wayback Machine (one-off).
 - `adb.arcadeitalia.net` blocks bots and is deliberately not used.
 
