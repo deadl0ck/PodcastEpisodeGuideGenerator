@@ -33,7 +33,9 @@ Each run produces:
 - [Ten Pence Guide Pages](#ten-pence-guide-pages)
 - [Developer Notes](#developer-notes)
 
-- **League workbook import and Previous Winners.** `scripts/import_league_xlsx.py <workbook.xlsx> [--write]` reads the hosts' High Score League spreadsheet (stdlib reader, `podcasts/tenp/league_xlsx.py`; comments are ignored). With `--write` it saves per-game score tables for 2025/2026 games that have none in `.cache/10P/scores` (marked "From the hosts' league spreadsheet"; site and archive.org tables are never overwritten, differences are only reported) and writes `podcasts/tenp/winners.json`, the top three per year behind the last page, "Previous Winners". Rerun it whenever the hosts send a new workbook.
+- **League workbook import and Previous Winners.** `scripts/import_league_xlsx.py <workbook.xlsx> [--write]` reads the hosts' High Score League spreadsheet (stdlib reader, `podcasts/tenp/league_xlsx.py`; player comments are ignored). With `--write` it saves per-game score tables into `.cache/10P/scores` for 2025/2026 games that have none (footer: "From the hosts' league spreadsheet"), and points-only tables for 2024 games from the `LEAGUE2024` sheet (SCORE column shows "Not Available"; ties shown as "10th="). Site and archive.org tables are never overwritten; differences are only reported (a name contained in another, or a one-letter typo, counts as the same player). It also writes `podcasts/tenp/winners.json`, the top three per year behind the last page, "Previous Winners". Rerun it whenever the hosts send a new workbook.
+- **Older archive.org layout.** `parse_tables` also reads the 2024 page layout (game name alone heading a POINTS / SCORE table), so `scripts/backfill_scores_wayback.py` recovers those months (Yie Ar Kung-Fu, Sep 2024). `NAME_FIXES` in `scores_snapshot.py` corrects known typos on the site's tables when they are read.
+- **Hosts on the About page.** Round photos of Shaun Holley and Alex Crowley come from `podcasts/tenp/host_photos/shaun.jpg` and `alex.jpg` (a missing file is skipped).
 - [Unit Tests](#unit-tests)
 - [Dependencies](#dependencies)
 
