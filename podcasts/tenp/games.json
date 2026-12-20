@@ -161,12 +161,18 @@
   },
   "215": {
     "title": "Shinobi",
-    "rom": "mt_shnbi",
-    "mame_title": "MegaTech: Shinobi",
+    "rom": "shinobi",
+    "mame_title": "Shinobi (set 1)",
     "developer": "Sega",
-    "year": "1989",
-    "settings": [],
-    "deadline": ""
+    "year": "1987",
+    "settings": [
+      "(Set 6, System 16A Unprotected)",
+      "ALL DEFAULT SETTINGS",
+      "LIVES: 3",
+      "DIFFICULTY: Normal",
+      "ENEMY BULLET SPEED: Slow"
+    ],
+    "deadline": "SATURDAY 5TH JULY 5PM UK TIME."
   },
   "216": {
     "title": "Jr. Pac-Man",
@@ -254,7 +260,7 @@
     "developer": "Sega",
     "year": "1983",
     "settings": [],
-    "deadline": ""
+    "deadline": "SATURDAY 7th FEBRUARY 5PM UK TIME."
   },
   "223": {
     "title": "Pop Flamer",
@@ -319,7 +325,7 @@
     "developer": "Nazca",
     "year": "1996",
     "settings": [],
-    "deadline": ""
+    "deadline": "SATURDAY 27th JUNE 5PM UK TIME."
   },
   "228": {
     "title": "Joe & Mac Returns",

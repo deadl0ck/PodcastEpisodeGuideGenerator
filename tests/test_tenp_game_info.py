@@ -75,3 +75,13 @@ def test_display_tidying():
     assert tidy_setting("Lives: 3 (DEFAULT)") == "Lives: 3 (default)"
     assert tidy_setting("Lives: 3") == "Lives: 3"
     assert clean_description("TEN PENCE ARCADE NO. 232 IS OUT! EXERIONIn this episode: news") == "In this episode: news"
+
+
+def test_parse_next_game_block_skips_pick_credit_line():
+    block = parse_next_game_block(
+        "<p>NEXT SHOW'S GAME</p><p>Alex’s Pick</p><p>SHINOBI (Now we’re cooking!)</p><p>Sega 1987</p>"
+        "<p>ROM: shinobi</p><p>LIVES: 3</p><p>SUBMIT YOUR SCORE</p>")
+    assert block["name"] == "SHINOBI (Now we’re cooking!)"
+    assert block["rom"] == "shinobi"
+    assert block["maker_year"] == "Sega 1987"
+    assert "LIVES: 3" in block["settings"]

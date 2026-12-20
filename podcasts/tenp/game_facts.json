@@ -105,17 +105,6 @@
     ],
     "source": "Wikipedia"
   },
-  "mt_shnbi": {
-    "facts": [
-      "Sega's 1987 System 16 ninja game, starring Joe Musashi.",
-      "It topped the Japanese arcade charts in December 1987.",
-      "It was the highest-grossing conversion kit in the US in 1988."
-    ],
-    "source": "Wikipedia",
-    "tips": [
-      "You have three buttons: attack, jump and ninja magic. Use the magic when you're swamped."
-    ]
-  },
   "jrpacman": {
     "facts": [
       "Developed by General Computer Corporation and released by Bally Midway in 1983.",
@@ -223,6 +212,17 @@
     "source": "Wikipedia",
     "tips": [
       "You have two guns: a slow double shot (unlimited) and a fast single shot (limited), so conserve the fast one."
+    ]
+  },
+  "shinobi": {
+    "facts": [
+      "Sega's 1987 System 16 ninja game, starring Joe Musashi.",
+      "It topped the Japanese arcade charts in December 1987.",
+      "It was the highest-grossing conversion kit in the US in 1988."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "You have three buttons: attack, jump and ninja magic. Use the magic when you're swamped."
     ]
   }
 }

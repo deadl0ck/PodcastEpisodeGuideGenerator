@@ -25,6 +25,7 @@ MAME_DAT_URL = "https://raw.githubusercontent.com/libretro/libretro-database/mas
 _HEADING = re.compile(r"^\s*next\b[^\n]{0,40}\bgame\s*:?\s*$", re.I)
 _STOP = re.compile(r"^\s*(submit your score|deadline|get your roms|show links|x\b|twitter)", re.I)
 _YEAR = re.compile(r"\b(19[6-9]\d|20[0-4]\d)\b")
+_PICK = re.compile(r"^\s*[\w .]{1,25}[’']s\s+pick\s*:?\s*$", re.I)   # "Alex's Pick" credit line above the game name
 _ROM = re.compile(r"^\s*rom\s*:\s*([A-Za-z0-9_]+)", re.I)
 _DEADLINE = re.compile(r"deadline\s*:\s*(.+)", re.I)
 
@@ -62,6 +63,7 @@ def parse_next_game_block(markup: str) -> dict | None:
         if _STOP.match(ln):
             break
         block.append(ln)
+    block = [ln for ln in block if not _PICK.match(ln)]
     if not block:
         return None
     name, rest = block[0], block[1:]
