@@ -5,7 +5,8 @@ from reportlab.lib import colors
 import logging
 from typing import Any
 
-from podcasts.tenp.game_images import get_game_image
+from podcasts.tenp.game_facts import get_game_facts
+from podcasts.tenp.game_images import get_game_image, get_manual_image
 from renderers import tenp_design as d
 from renderers.tenp_episode_renderer import draw_table
 
@@ -44,39 +45,94 @@ class TenPExtraPagesRenderer:
         writer.create_bookmark(NEXT_GAME_BOOKMARK)
         c = writer.canvas
         d.heading(c, "Next Month's Game", 800, 22)
-        top = 740
-        d.panel(c, d.MARGIN, top - 330, d.CONTENT_W, 330)
-        text_x = d.MARGIN + 24
-        snap = get_game_image(game_info.rom, game_info.mame_title) if game_info and game_info.mame_title else None
-        if snap:
-            w, _ = d.framed_image(c, snap, d.MARGIN + 24, top - 250, 190, 190)
-            text_x = d.MARGIN + 24 + max(w, 120) + 34
-        col_w = d.PAGE_W - d.MARGIN - 24 - text_x
-        y = d.wrapped(c, block["name"], text_x, top - 52, col_w, d.FONT_BOLD, 24, 28, d.INK)
-        y -= 14
-        if block.get("maker_year"):
-            y = d.label_value(c, "Developer and year", block["maker_year"], text_x, y, col_w) - 16
+        top = 762
+        panel_h = 175
+        d.panel(c, d.MARGIN, top - panel_h, d.CONTENT_W, panel_h)
+        x = d.MARGIN + 20
+        col_w = d.CONTENT_W - 40
+        y = d.wrapped(c, block["name"], x, top - 38, col_w, d.FONT_BOLD, 22, 26, d.INK) - 4
+        y0 = y
+        y = d.label_value(c, "Developer and year", block.get("maker_year") or "", x, y0, col_w * 0.5)
         if block.get("rom"):
-            y = d.label_value(c, "ROM", block["rom"], text_x, y, col_w) - 16
+            d.label_value(c, "ROM", block["rom"], x + col_w * 0.5, y0, col_w * 0.5)
+        y -= 6
         if block.get("settings"):
             c.setFillColor(d.MUTED)
             c.setFont(d.FONT_BOLD, 7.5)
-            c.drawString(text_x, y, "SETTINGS")
-            y -= 14
-            for line in d.tidy_settings(block["settings"])[:8]:
-                y = d.wrapped(c, line, text_x, y, col_w, d.FONT, 10.5, 13.5, d.INK, max_lines=2)
+            c.drawString(x, y, "SETTINGS")
+            y -= 13
+            for line in d.tidy_settings(block["settings"])[:6]:
+                y = d.wrapped(c, line, x, y, col_w, d.FONT, 10, 12.5, d.INK, max_lines=1)
+        top = top - panel_h - 12
         if block.get("deadline"):
-            d.panel(c, d.MARGIN, top - 430, d.CONTENT_W, 78, fill=d.WHITE, stroke=d.ACCENT)
+            d.panel(c, d.MARGIN, top - 44, d.CONTENT_W, 44, fill=d.WHITE, stroke=d.ACCENT)
             c.setFillColor(d.ACCENT)
-            c.setFont(d.FONT_BOLD, 9)
-            c.drawString(d.MARGIN + 24, top - 378, "SCORE SUBMISSION DEADLINE")
-            d.wrapped(c, d.tidy_deadline(block["deadline"]), d.MARGIN + 24, top - 400,
-                      d.CONTENT_W - 48, d.FONT_BOLD, 14, 18, d.INK)
-        d.wrapped(c, "No continues allowed. See the next page for how to submit your score.",
-                  d.MARGIN, top - 470, d.CONTENT_W, d.FONT_ITALIC, 10.5, 14, d.MUTED, centre=True)
+            c.setFont(d.FONT_BOLD, 8)
+            c.drawString(d.MARGIN + 16, top - 16, "SCORE SUBMISSION DEADLINE")
+            d.wrapped(c, d.tidy_deadline(block["deadline"]), d.MARGIN + 16, top - 33,
+                      d.CONTENT_W - 32, d.FONT_BOLD, 11.5, 14, d.INK, max_lines=1)
+            top -= 56
+        facts = get_game_facts(block.get("rom") or (game_info.rom if game_info else ""))
+        if facts.get("facts") or facts.get("tips"):
+            top = self._draw_facts(c, facts, top) - 12
+        self._draw_image_grid(c, self._next_game_images(game_info), top)
         writer.insert_jump_to_toc_link()
         d.footer(c)
         writer.new_page()
+
+    @staticmethod
+    def _draw_facts(c: Any, facts: dict, top: float) -> float:
+        """Fun facts and tips side by side in one panel. Returns the y of its bottom edge."""
+        height = 140
+        d.panel(c, d.MARGIN, top - height, d.CONTENT_W, height)
+        col_w = (d.CONTENT_W - 60) / 2
+        for index, (label, items) in enumerate((("FUN FACTS", facts.get("facts")), ("TIPS AND TRICKS", facts.get("tips")))):
+            if not items:
+                continue
+            x = d.MARGIN + 18 + index * (col_w + 24)
+            c.setFillColor(d.ACCENT)
+            c.setFont(d.FONT_BOLD, 8)
+            c.drawString(x, top - 18, label)
+            y = top - 32
+            for item in items[:5]:
+                y = d.wrapped(c, "\u2022 " + item, x, y, col_w, d.FONT, 8, 10, d.INK) - 3
+        return top - height
+
+    @staticmethod
+    def _next_game_images(game_info: Any | None) -> list[tuple[str, Any]]:
+        """Up to four (caption, path): gameplay, title screen, cabinet, control panel, then the flyer to fill gaps."""
+        if not game_info or not game_info.rom:
+            return []
+        found = []
+        if game_info.mame_title:
+            found.append(("Gameplay", get_game_image(game_info.rom, game_info.mame_title)))
+            found.append(("Title screen", get_game_image(game_info.rom, game_info.mame_title, "Named_Titles")))
+        found.append(("Arcade cabinet", get_manual_image(game_info.rom, "cabinet")))
+        found.append(("Control panel", get_manual_image(game_info.rom, "cpanel")))
+        if game_info.mame_title:
+            found.append(("Arcade flyer", get_game_image(game_info.rom, game_info.mame_title, "Named_Boxarts")))
+        return [(caption, path) for caption, path in found if path][:4]
+
+    @staticmethod
+    def _draw_image_grid(c: Any, images: list[tuple[str, Any]], top: float) -> None:
+        """Two-column grid of captioned images filling the space between ``top`` and the footer."""
+        if not images:
+            return
+        gap = 16
+        rows = (len(images) + 1) // 2
+        cell_w = (d.CONTENT_W - gap) / 2
+        cell_h = (top - 40 - gap * (rows - 1)) / rows
+        for index, (caption, path) in enumerate(images):
+            row, col = divmod(index, 2)
+            in_row = min(2, len(images) - row * 2)
+            x0 = d.MARGIN + (d.CONTENT_W - (in_row * cell_w + (in_row - 1) * gap)) / 2 + col * (cell_w + gap)
+            y_top = top - row * (cell_h + gap)
+            c.setFillColor(d.MUTED)
+            c.setFont(d.FONT_BOLD, 7.5)
+            c.drawCentredString(x0 + cell_w / 2, y_top - 9, caption.upper())
+            d.framed_image(c, path, x0 + 3, y_top - cell_h + 3, cell_w - 6, cell_h - 24,
+                           centre_y=y_top - 18 - (cell_h - 24) / 2, centre_x=x0 + cell_w / 2)
+            c.setFillColor(d.MUTED)
 
     @staticmethod
     def _play_badge(c: Any, x: float, y: float, w: float = 130, h: float = 38) -> None:

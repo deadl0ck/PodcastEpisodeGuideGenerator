@@ -21,7 +21,7 @@ from cache_paths import get_podcast_cache_root
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master"
-KINDS = ("Named_Snaps", "Named_Titles")
+KINDS = ("Named_Snaps", "Named_Titles", "Named_Boxarts")
 RETRY_AFTER_DAYS = 30
 HTTP_TIMEOUT = (10, 30)
 
@@ -117,4 +117,17 @@ def get_game_image(rom: str, mame_title: str, kind: str = "Named_Snaps") -> Path
             return image
     missing.touch()
     logger.info("No %s screenshot found for %s (%s)", kind, rom, mame_title)
+    return None
+
+
+def get_manual_image(rom: str, kind: str) -> Path | None:
+    """A hand-supplied photo (``kind`` is "cabinet" or "cpanel") saved as ``<cache>/games/manual/<rom>.<kind>.png|jpg``.
+
+    No site allows automatic downloads of these, so they are optional drop-in files.
+    """
+    folder = cache_dir() / "manual"
+    for ext in ("png", "jpg", "jpeg"):
+        image = folder / f"{rom}.{kind}.{ext}"
+        if rom and image.exists():
+            return image
     return None

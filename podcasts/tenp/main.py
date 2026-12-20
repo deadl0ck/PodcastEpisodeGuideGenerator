@@ -118,10 +118,10 @@ class TenPGuideMain(BaseGuideMain):
         league = context.get("league")
         year = league["month"][:4] if league else str(datetime.now().year)
         episode_names = [(TocHeading("Ten Pence League and Submissions"), "")]
-        if league:
-            episode_names.append((f"{year} League Table", LEAGUE_BOOKMARK))
         if context.get("next_block"):
             episode_names.append(("Next Month's Game", NEXT_GAME_BOOKMARK))
+        if league:
+            episode_names.append((f"{year} League Table", LEAGUE_BOOKMARK))
         episode_names.append(("Ways to Play and How to Submit Your Score", WAYS_TO_PLAY_BOOKMARK))
         episode_names.append((TocHeading("The Podcast Episodes"), ""))
         for index, episode in enumerate(episodes):
@@ -173,6 +173,10 @@ class TenPGuideMain(BaseGuideMain):
         return result, source
 
     def build_pages(self, episodes: list[Episode], context: dict) -> None:
+        block = context.get("next_block")
+        if block:  # first page after the table of contents
+            match = next((g for g in context["games"].values() if normalise(g.title) == normalise(block["name"])), None)
+            TenPExtraPagesRenderer().render_next_game(self.writer, block, match)
         logger.info("Resolving next-month game values for %s episode(s)", len(episodes))
         for index, episode in enumerate(episodes, start=1):
             logger.info("Resolving next-month game %s/%s for episode #%s",
@@ -188,12 +192,9 @@ class TenPGuideMain(BaseGuideMain):
     def write_feature_list(self, episodes: list[Episode], context: dict) -> None:
         """Back-of-guide pages, each rendered once."""
         extra = TenPExtraPagesRenderer()
+        block = context.get("next_block")
         if context.get("league"):
             extra.render_league_table(self.writer, context["league"])
-        block = context.get("next_block")
-        if block:
-            match = next((g for g in context["games"].values() if normalise(g.title) == normalise(block["name"])), None)
-            extra.render_next_game(self.writer, block, match)
         extra.render_ways_to_play_and_submit(self.writer, (block or {}).get("deadline"))
         if context.get("about"):
             extra.render_about(self.writer, context["about"], context.get("our_links") or [])

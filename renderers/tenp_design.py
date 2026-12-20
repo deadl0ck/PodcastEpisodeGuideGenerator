@@ -92,7 +92,7 @@ def label_value(c, label: str, value: str, x: float, y: float, width: float) -> 
 
 
 def framed_image(c, path: Path, x: float, y: float, max_w: float, max_h: float,
-                 centre_y: float | None = None) -> tuple[float, float]:
+                 centre_y: float | None = None, centre_x: float | None = None) -> tuple[float, float]:
     """Draw a screenshot in a thin frame inside the max_w x max_h box (bottom-left x, y).
 
     Arcade screenshots are small, so they are only ever enlarged by whole steps (never blurred) and
@@ -109,6 +109,8 @@ def framed_image(c, path: Path, x: float, y: float, max_w: float, max_h: float,
         w, h = image.width * scale, image.height * scale
     if centre_y is not None:
         y = centre_y - h / 2
+    if centre_x is not None:
+        x = centre_x - w / 2
     pad = 3
     c.setFillColor(colors.white)
     c.setStrokeColor(RULE)
