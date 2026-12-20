@@ -129,7 +129,7 @@ class TenPExtraPagesRenderer:
 
     @staticmethod
     def _next_game_images(game_info: Any | None) -> list[tuple[str, Any]]:
-        """Up to four (caption, path): gameplay, title screen, cabinet, control panel, then the flyer to fill gaps."""
+        """Up to four (caption, path): gameplay, title screen, cabinet and control panel photos if supplied, then the flyer and game logo."""
         if not game_info or not game_info.rom:
             return []
         found = []
@@ -140,6 +140,7 @@ class TenPExtraPagesRenderer:
         found.append(("Control panel", get_manual_image(game_info.rom, "cpanel")))
         if game_info.mame_title:
             found.append(("Arcade flyer", get_game_image(game_info.rom, game_info.mame_title, "Named_Boxarts")))
+            found.append(("Game logo", get_game_image(game_info.rom, game_info.mame_title, "Named_Logos")))
         return [(caption, path) for caption, path in found if path][:4]
 
     @staticmethod

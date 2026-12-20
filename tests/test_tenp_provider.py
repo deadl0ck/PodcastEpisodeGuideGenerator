@@ -24,11 +24,16 @@ class TestTenPEpisode(unittest.TestCase):
 class TestTenPUtils(unittest.TestCase):
     def test_replace_title_text(self):
         class _FakeEpisode:
-            def __init__(self, title):
+            def __init__(self, title, published=""):
                 self.title = title
+                self.published = published
 
-        result = TenPenceUtils.replace_title_text([_FakeEpisode("Ten Pence Arcade - 200 Demo")])
-        self.assertEqual(result, ["200 Demo"])
+        dated = _FakeEpisode("Ten Pence Arcade - 232 - Exerion", "Sat, 28 Nov 2026")
+        self.assertEqual(TenPenceUtils.title_parts(dated), ("Nov 26", "Episode 232", "Exerion"))
+        self.assertEqual(TenPenceUtils.display_title(dated), "Nov 26 - Episode 232 - Exerion")
+        self.assertEqual(str(TenPenceUtils.replace_title_text([dated])[0]), "Nov 26 - Episode 232 - Exerion")
+        undated = _FakeEpisode("Ten Pence Arcade - 232 - Exerion")
+        self.assertEqual(TenPenceUtils.display_title(undated), "Episode 232 - Exerion")
 
     def test_extract_leading_number(self):
         self.assertEqual(TenPenceUtils.extract_leading_number("210 A title"), 210)

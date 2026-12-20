@@ -21,7 +21,7 @@ from cache_paths import get_podcast_cache_root
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master"
-KINDS = ("Named_Snaps", "Named_Titles", "Named_Boxarts")
+KINDS = ("Named_Snaps", "Named_Titles", "Named_Boxarts", "Named_Logos")
 RETRY_AFTER_DAYS = 30
 HTTP_TIMEOUT = (10, 30)
 

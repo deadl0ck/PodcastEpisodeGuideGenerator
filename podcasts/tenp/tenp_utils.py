@@ -3,6 +3,8 @@ from __future__ import annotations
 import logging
 import re
 
+from pdf_writer_base import TocRow
+
 import requests
 from bs4 import BeautifulSoup
 
@@ -30,20 +32,24 @@ _DISCUSSION_PREFIXES = [
 
 class TenPenceUtils:
     @staticmethod
-    def display_title(episode) -> str:
-        """'Ten Pence Arcade - 232 - Exerion', aired 'Thu, 20 Nov 2026' -> 'Nov 26 - Episode 232 - Exerion'."""
+    def title_parts(episode) -> tuple[str, str, str]:
+        """('Nov 26', 'Episode 232', 'Exerion') for 'Ten Pence Arcade - 232 - Exerion' aired 'Thu, 20 Nov 2026'."""
         title = episode.title
         if title.startswith(_TITLE_PREFIX):
             title = title.replace(_TITLE_PREFIX, "", 1)
-        title = title.strip()
-        number, _, game = title.partition(" - ")
-        label = f"Episode {number} - {game}" if game else title
+        number, _, game = title.strip().partition(" - ")
         aired = re.search(r"\b([A-Z][a-z]{2})[a-z]*\s+(\d{4})\b", getattr(episode, "published", "") or "")
-        return f"{aired.group(1)} {aired.group(2)[2:]} - {label}" if aired else label
+        date = f"{aired.group(1)} {aired.group(2)[2:]}" if aired else ""
+        return date, (f"Episode {number}" if game else ""), game or title.strip()
+
+    @staticmethod
+    def display_title(episode) -> str:
+        """'Nov 26 - Episode 232 - Exerion' (parts missing from the title or date are left out)."""
+        return " - ".join(part for part in TenPenceUtils.title_parts(episode) if part)
 
     @staticmethod
     def replace_title_text(episodes: list) -> list[str]:
-        return [TenPenceUtils.display_title(episode) for episode in episodes]
+        return [TocRow(*TenPenceUtils.title_parts(episode)) for episode in episodes]
 
     @staticmethod
     def extract_date_time(data: str) -> str:

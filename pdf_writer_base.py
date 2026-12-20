@@ -42,6 +42,15 @@ class TocHeading(str):
     """A section heading line in the table of contents (not a link)."""
 
 
+class TocRow(str):
+    """A table-of-contents line shown as aligned columns (e.g. date | episode | title); ``str()`` is the joined text."""
+
+    def __new__(cls, *columns: str):
+        row = super().__new__(cls, " - ".join(columns))
+        row.columns = tuple(columns)
+        return row
+
+
 class BasePDFWriter:
     # YouTube serves many different videos under identical filenames (e.g. hqdefault.jpg),
     # so cache keys are always derived from the full URL rather than bare filenames.
@@ -450,6 +459,11 @@ class BasePDFWriter:
     # Table of contents                                                    #
     # ------------------------------------------------------------------ #
 
+    @staticmethod
+    def _toc_column_samples(count: int) -> list[list[str]]:
+        """Widest sample text for each non-final column of a TocRow (the last column is left ragged)."""
+        return [["May 26", "Mar 26", "Sep 26", "Wmm 26"], ["Episode 000", "Episode 888"], ["x"]][:count]
+
     def write_toc(
         self,
         episodes: list[tuple],
@@ -482,7 +496,27 @@ class BasePDFWriter:
                 self.write_text_to_page(str(toc_title), toc_font, toc_font_size + 2, heading_colour, x, current_y)
                 current_y -= toc_spacing_delta * 1.3
                 continue
-            if len(episode) >= 4 and toc_title:
+            if getattr(toc_title, "columns", None):
+                link_colour = self._toc_link_colour or toc_font_colour
+                columns = toc_title.columns
+                widths = [max(self.canvas.stringWidth(sample, toc_font, toc_font_size) for sample in samples)
+                          for samples in self._toc_column_samples(len(columns))]
+                gap = 0.4 * cm
+                starts = [x * cm]
+                for width in widths[:-1]:
+                    starts.append(starts[-1] + width + gap)
+                for text, start in zip(columns, starts):
+                    self.write_text_to_page(text, toc_font, toc_font_size, link_colour, start / cm, current_y)
+                end = starts[-1] + self.canvas.stringWidth(columns[-1], toc_font, toc_font_size)
+                self.canvas.linkRect("", episode_ref, (x * cm, current_y * cm - 2, end, current_y * cm + toc_font_size),
+                                     relative=0, thickness=0)
+                if len(episode) >= 4:
+                    suffix = f" ({episode[2]})"
+                    self.write_text_to_page(suffix, toc_font, toc_font_size, toc_font_colour, (end + 4) / cm, current_y)
+                    suffix_w = self.canvas.stringWidth(suffix, toc_font, toc_font_size)
+                    self.canvas.linkRect("", f"{episode[3]}", (end + 4, current_y * cm - 2, end + 4 + suffix_w, current_y * cm + toc_font_size),
+                                         relative=0, thickness=0)
+            elif len(episode) >= 4 and toc_title:
                 # Two links on one line: the title jumps to the episode, the suffix to a second page.
                 link_colour = self._toc_link_colour or toc_font_colour
                 self.write_text_to_page(toc_title, toc_font, toc_font_size, link_colour, x, current_y)

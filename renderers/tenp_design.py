@@ -101,7 +101,11 @@ def framed_image(c, path: Path, x: float, y: float, max_w: float, max_h: float,
     reduced smoothly when the box is smaller than the image. Returns the drawn size.
     """
     with Image.open(path) as source:
-        image = source.convert("RGB")
+        if source.mode in ("RGBA", "LA", "P") and "transparency" in source.info or source.mode in ("RGBA", "LA"):
+            image = Image.new("RGB", source.size, "white")  # logos are transparent: show them on white
+            image.paste(source.convert("RGBA"), mask=source.convert("RGBA").split()[-1])
+        else:
+            image = source.convert("RGB")
     scale = min(max_w / image.width, max_h / image.height)
     if scale >= 1:
         scale = min(int(scale), 2)
