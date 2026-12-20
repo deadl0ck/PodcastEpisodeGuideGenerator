@@ -136,3 +136,22 @@ def season_podiums(book: Workbook) -> dict[str, list[dict]]:
         out[year] = [{"name": names[i] if i < len(names) else n, "points": p, "games": g}
                      for i, (n, p, g) in enumerate(top)]
     return out
+
+
+def points_tables(book: Workbook, sheet: str = "LEAGUE2024") -> dict[str, list[tuple[str, int]]]:
+    """{game name: [(player, points), ...] best first} from a sheet that holds points only (no scores).
+
+    Players with 0 points did not play that game and are left out.
+    """
+    rows = book.rows(sheet)
+    header, body = rows[0], rows[1:]
+    skip = {"A", "B", "C"}
+    tables = {}
+    for col, game in header.items():
+        if col in skip:
+            continue
+        entries = [(r["A"], _number(r.get(col))) for r in body if "A" in r]
+        entries = [(p, pts) for p, pts in entries if pts]
+        entries.sort(key=lambda e: (-e[1], e[0].lower()))
+        tables[game.strip()] = entries
+    return tables

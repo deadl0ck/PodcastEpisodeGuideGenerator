@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from cache_paths import get_podcast_cache_root  # noqa: E402
 from podcasts.tenp.game_info import normalise  # noqa: E402
-from podcasts.tenp.league_xlsx import Workbook, game_tables, season_podiums  # noqa: E402
+from podcasts.tenp.league_xlsx import Workbook, game_tables, points_tables, season_podiums  # noqa: E402
 from podcasts.tenp.scores_snapshot import _ordinal, scores_dir  # noqa: E402
 
 SHEETS = ("LEAGUE2025 (allGames)", "MAIN")
@@ -98,6 +98,27 @@ def main() -> int:
                 table = {"kind": "game", "name": title.upper(), "month": month,
                          "columns": ["POS", "NAME", "POINTS", "SCORE"], "rows": rows, "source": "workbook"}
                 path.write_text(json.dumps(table, indent=1, ensure_ascii=False), encoding="utf-8")
+    for name, entries in points_tables(book).items():      # 2024: points only, scores were not kept
+        key = normalise(name)
+        hit = next((v for k, v in months.items() if k == key or k.endswith(key) or key.endswith(k)), None)
+        if not hit or not entries:
+            continue
+        month, title = hit
+        path = folder / f"game-{month}-{normalise(title)}.json"
+        if path.exists():
+            continue
+        rows, last, rank = [], None, 0
+        for i, (p, pts) in enumerate(entries, 1):
+            if pts != last:
+                rank, last = i, pts
+            tied = sum(1 for _, q in entries if q == pts) > 1
+            rows.append([_ordinal(rank) + ("=" if tied else ""), p, str(pts), ""])
+        added += 1
+        print(f"{'write' if write else 'would write'} {path.name} ({len(rows)} players, points only)")
+        if write:
+            table = {"kind": "game", "name": title.upper(), "month": month, "columns": ["POS", "NAME", "POINTS", ""],
+                     "rows": rows, "source": "workbook-points"}
+            path.write_text(json.dumps(table, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"tables: {added} new, {same} identical to saved, {differ} differ")
     podiums = season_podiums(book)
     if write:

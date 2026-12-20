@@ -61,6 +61,13 @@ def parse_tables(page_html: str, now: datetime | None = None) -> list[dict]:
         if len(rows) < 3:
             continue
         match = _HEADING.match(rows[0][0].strip())
+        if not match and [c.upper() for c in rows[0][1:]] == ["POINTS", "SCORE"]:
+            # Oldest layout (2024): the game name alone heads a PLAYER-less POINTS / SCORE table.
+            body = [[_ordinal(i), *r[:3]] for i, r in enumerate((r for r in rows[1:] if len(r) >= 3), 1)]
+            if body:
+                tables.append({"kind": "game", "name": rows[0][0].strip(), "month": now.strftime("%Y-%m"),
+                               "columns": ["POS", "NAME", "POINTS", "SCORE"], "rows": [r[:4] for r in body]})
+            continue
         if not match:
             continue
         league = match.group("kind").upper() == "LEAGUE TABLE"
