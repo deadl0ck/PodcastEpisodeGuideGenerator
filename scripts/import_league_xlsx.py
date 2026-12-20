@@ -32,6 +32,19 @@ def _norm_player(name: str) -> str:
     return "".join(ch for ch in name.lower() if ch.isalnum())
 
 
+def _pair_players(theirs: dict, ours: dict) -> list[tuple[str, str]]:
+    """Match players across two tables. The same name, or one name contained in the other ("Ponder" and
+    "Ponder (Colin Jones)"), counts as the same person; each player is matched at most once."""
+    pairs, used = [], set()
+    for a in theirs:
+        for b in ours:
+            if b not in used and (a == b or a in b or b in a):
+                pairs.append((a, b))
+                used.add(b)
+                break
+    return pairs
+
+
 def _months() -> dict[str, tuple[str, str]]:
     """{normalised game title: (month, title)} from the episode of each game."""
     games = json.loads((ROOT / "podcasts/tenp/games.json").read_text(encoding="utf-8"))
@@ -69,8 +82,9 @@ def main() -> int:
                 old = json.loads(path.read_text(encoding="utf-8"))
                 theirs = {_norm_player(r[1]): (r[2], r[3]) for r in old["rows"]}
                 ours = {_norm_player(r[1]): (r[2], r[3]) for r in rows}
-                bad = [k for k in theirs.keys() & ours.keys() if theirs[k] != ours[k]]
-                only = len(theirs.keys() ^ ours.keys())
+                pairs = _pair_players(theirs, ours)
+                bad = [a for a, b in pairs if theirs[a] != ours[b]]
+                only = len(theirs) + len(ours) - 2 * len(pairs)
                 if bad or only:
                     differ += 1
                     print(f"DIFFERS {title} {month}: {len(bad)} different scores/points {bad[:3]}, {only} names on one side only")

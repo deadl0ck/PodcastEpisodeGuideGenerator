@@ -10,3 +10,12 @@ def test_game_columns_pairs_points_with_scores_and_skips_comments():
 def test_column_letters_round_trip():
     for letters in ("A", "Z", "AA", "AC", "AN"):
         assert _col_name(_col_index(letters)) == letters
+
+
+def test_pair_players_treats_a_contained_name_as_the_same_person():
+    import importlib.util, pathlib
+    spec = importlib.util.spec_from_file_location("imp", pathlib.Path(__file__).parent.parent / "scripts/import_league_xlsx.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    pairs = mod._pair_players({"ponder": 1, "paulmccaskie": 2}, {"pondercolinjones": 1, "rygarr": 3})
+    assert pairs == [("ponder", "pondercolinjones")]
