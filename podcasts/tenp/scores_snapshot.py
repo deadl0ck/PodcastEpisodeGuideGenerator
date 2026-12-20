@@ -118,6 +118,10 @@ def snapshot_scores(page_html: str | None = None, force: bool = False) -> int:
     return written
 
 
+# Typos on the website's tables, corrected when a saved table is read (the saved files stay as fetched).
+NAME_FIXES = {"Mitsoma (Stephen Bell)": "Mitsoyama (Stephen Bell)"}
+
+
 def get_game_scores(game_title: str, month: str | None = None) -> dict | None:
     """Saved score table for a game, matched loosely by name.
 
@@ -128,7 +132,10 @@ def get_game_scores(game_title: str, month: str | None = None) -> dict | None:
     for path in sorted(scores_dir().glob("game-*.json"), reverse=True):
         _, year, mon, table_key = path.stem.split("-", 3)
         if table_key == key and (month is None or f"{year}-{mon}" == month):
-            return json.loads(path.read_text(encoding="utf-8"))
+            table = json.loads(path.read_text(encoding="utf-8"))
+            for row in table["rows"]:
+                row[1] = NAME_FIXES.get(row[1], row[1])
+            return table
     return None
 
 

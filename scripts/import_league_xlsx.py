@@ -12,6 +12,7 @@ Without --write nothing is changed and the report is printed only.
 from __future__ import annotations
 
 import json
+from difflib import SequenceMatcher
 import pickle
 import sys
 from datetime import datetime
@@ -34,11 +35,11 @@ def _norm_player(name: str) -> str:
 
 def _pair_players(theirs: dict, ours: dict) -> list[tuple[str, str]]:
     """Match players across two tables. The same name, or one name contained in the other ("Ponder" and
-    "Ponder (Colin Jones)"), counts as the same person; each player is matched at most once."""
+    "Ponder (Colin Jones)"), or a near-identical spelling ("Mitsoma" and "Mitsoyama"), counts as the same person; each player is matched at most once."""
     pairs, used = [], set()
     for a in theirs:
         for b in ours:
-            if b not in used and (a == b or a in b or b in a):
+            if b not in used and (a == b or a in b or b in a or SequenceMatcher(None, a, b).ratio() >= 0.9):
                 pairs.append((a, b))
                 used.add(b)
                 break

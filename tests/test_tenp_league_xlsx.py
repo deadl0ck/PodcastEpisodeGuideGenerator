@@ -19,3 +19,11 @@ def test_pair_players_treats_a_contained_name_as_the_same_person():
     spec.loader.exec_module(mod)
     pairs = mod._pair_players({"ponder": 1, "paulmccaskie": 2}, {"pondercolinjones": 1, "rygarr": 3})
     assert pairs == [("ponder", "pondercolinjones")]
+
+
+def test_pair_players_matches_a_one_letter_typo():
+    import importlib.util, pathlib
+    spec = importlib.util.spec_from_file_location("imp", pathlib.Path(__file__).parent.parent / "scripts/import_league_xlsx.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod._pair_players({"mitsomastephenbell": 1}, {"mitsoyamastephenbell": 1}) == [("mitsomastephenbell", "mitsoyamastephenbell")]
