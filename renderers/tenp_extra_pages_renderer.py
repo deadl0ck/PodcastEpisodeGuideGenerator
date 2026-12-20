@@ -1,10 +1,13 @@
 """One-off pages at the back of the Ten Pence Arcade guide: league table, next game, ways to play and how to submit."""
 from __future__ import annotations
 
+from PIL import Image
 from reportlab.lib import colors
+from reportlab.lib.utils import ImageReader
 import logging
 from typing import Any
 
+from podcasts.tenp.company_logos import get_company_logo
 from podcasts.tenp.game_facts import get_game_facts
 from podcasts.tenp.game_images import get_game_image, get_manual_image
 from renderers import tenp_design as d
@@ -17,6 +20,7 @@ NEXT_GAME_BOOKMARK = "next-game"
 WAYS_TO_PLAY_BOOKMARK = "ways-to-play"
 ABOUT_BOOKMARK = "about"
 SHOW_LINKS_BOOKMARK = "show-links"
+GAME_LIST_BOOKMARK = "game-list"
 SITE_URL = "https://www.tenpencearcade.com/"
 PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.rumzcorp.arcadesidekick"
 EMAIL = "biscuits@tenpencearcade.com"
@@ -42,15 +46,40 @@ class TenPExtraPagesRenderer:
         writer.new_page()
 
     def render_next_game(self, writer: Any, block: dict, game_info: Any | None) -> None:
-        writer.create_bookmark(NEXT_GAME_BOOKMARK)
+        self._render_game_page(writer, block, game_info, NEXT_GAME_BOOKMARK, f"Next Month's Game - {block['name']}")
+
+    def render_game_list(self, writer: Any, games: list[tuple[int, Any]]) -> None:
+        """One page per game played, in the order given: the "Full Game List" directory."""
+        for number, game in games:
+            block = {"name": game.title, "rom": game.rom, "settings": game.settings, "deadline": "",
+                     "maker_year": " ".join(part for part in (game.developer, game.year) if part)}
+            self._render_game_page(writer, block, game, game_bookmark(number), game.title,
+                                   subtitle=f"Played in episode {number}", episode=number)
+
+    def _render_game_page(self, writer: Any, block: dict, game_info: Any | None, bookmark: str, heading: str,
+                          subtitle: str = "", episode: Any = None) -> None:
+        writer.create_bookmark(bookmark)
         c = writer.canvas
-        d.heading(c, "Next Month's Game", 800, 22)
+        d.heading(c, heading, 800, 22 if len(heading) < 38 else 17)
+        if subtitle:
+            c.setFillColor(d.ACCENT)
+            c.setFont(d.FONT, 10)
+            c.drawCentredString(d.PAGE_W / 2, 771, subtitle)
+            width = c.stringWidth(subtitle, d.FONT, 10)
+            c.linkRect("", str(episode), (d.PAGE_W / 2 - width / 2, 767, d.PAGE_W / 2 + width / 2, 781), relative=0)
         top = 762
         panel_h = 175
         d.panel(c, d.MARGIN, top - panel_h, d.CONTENT_W, panel_h)
         x = d.MARGIN + 20
         col_w = d.CONTENT_W - 40
         y = d.wrapped(c, block["name"], x, top - 38, col_w, d.FONT_BOLD, 22, 26, d.INK) - 4
+        logo = get_company_logo(game_info.developer if game_info else block.get("maker_year", "").split(" ")[0])
+        if logo:  # top right of the panel, kept clear of the title
+            with Image.open(logo) as source:
+                art = source.convert("RGBA")
+            scale = min(120 / art.width, 44 / art.height)
+            w, h = art.width * scale, art.height * scale
+            c.drawImage(ImageReader(art), d.MARGIN + d.CONTENT_W - 20 - w, top - 18 - h, w, h, mask="auto")
         y0 = y
         y = d.label_value(c, "Developer and year", block.get("maker_year") or "", x, y0, col_w * 0.5)
         if block.get("rom"):
@@ -122,18 +151,21 @@ class TenPExtraPagesRenderer:
         rows = (len(images) + 1) // 2
         cell_w = (d.CONTENT_W - gap) / 2
         cell_h = (top - 40 - gap * (rows - 1)) / rows
-        for index, (caption, path) in enumerate(images):
-            row, col = divmod(index, 2)
+        y_top = top
+        for row in range(rows):
+            row_h = 0.0
             in_row = min(2, len(images) - row * 2)
-            x0 = d.MARGIN + (d.CONTENT_W - (in_row * cell_w + (in_row - 1) * gap)) / 2 + col * (cell_w + gap)
-            y_top = top - row * (cell_h + gap)
-            c.setFillColor(d.MUTED)
-            c.setFont(d.FONT_BOLD, 7.5)
-            c.drawCentredString(x0 + cell_w / 2, y_top - 9, caption.upper())
-            d.framed_image(c, path, x0 + 3, y_top - cell_h + 3, cell_w - 6, cell_h - 24,
-                           centre_y=y_top - 18 - (cell_h - 24) / 2, centre_x=x0 + cell_w / 2)
-            c.setFillColor(d.MUTED)
-
+            for col in range(in_row):
+                caption, path = images[row * 2 + col]
+                x0 = d.MARGIN + (d.CONTENT_W - (in_row * cell_w + (in_row - 1) * gap)) / 2 + col * (cell_w + gap)
+                c.setFillColor(d.MUTED)
+                c.setFont(d.FONT_BOLD, 7.5)
+                c.drawCentredString(x0 + cell_w / 2, y_top - 9, caption.upper())
+                _, drawn_h = d.framed_image(c, path, x0 + 3, 0, cell_w - 6, cell_h - 24, top_y=y_top - 18,
+                                            centre_x=x0 + cell_w / 2,
+                                            jpeg=caption in ("Arcade flyer", "Arcade cabinet", "Control panel"))
+                row_h = max(row_h, drawn_h)
+            y_top -= 18 + row_h + gap
     @staticmethod
     def _play_badge(c: Any, x: float, y: float, w: float = 130, h: float = 38) -> None:
         """Draw a 'Get it on Google Play' style button that links to the Sidekick app."""
@@ -320,6 +352,10 @@ class TenPExtraPagesRenderer:
         writer.insert_jump_to_toc_link()
         d.footer(c)
         writer.new_page()
+
+
+def game_bookmark(episode: Any) -> str:
+    return f"game-{episode}"
 
 
 def _short_url(url: str) -> str:

@@ -14,5 +14,215 @@
       "Dying respawns you on the spot (continues are not allowed in the league anyway)."
     ],
     "source": "Hardcore Gaming 101 and Wikipedia"
+  },
+  "pc_bfght": {
+    "facts": [
+      "Originally an arcade game, VS. Balloon Fight, before the 1985 Famicom release.",
+      "The gameplay is similar to Williams' 1982 Joust.",
+      "A sequel, Balloon Kid, followed in 1990."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Keep flapping to stay airborne. A popped balloon makes it harder to rise.",
+      "Watch the water: the big piranha near the surface will eat you."
+    ]
+  },
+  "gng": {
+    "facts": [
+      "Known as Makaimura in Japan. It was a top ten highest-grossing arcade game of 1986 in Japan and the US.",
+      "Often cited as one of the most difficult games of all time."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "You can only be hit twice before losing a life: armour first, then the knight in his pants."
+    ]
+  },
+  "yiear": {
+    "facts": [
+      "Konami's 1984 Japanese release went wide in January 1985. It helped establish the modern fighting game.",
+      "Hero Oolong is modelled after Bruce Lee.",
+      "It introduced the health meter to the genre, where Karate Champ used points."
+    ],
+    "source": "Wikipedia"
+  },
+  "rompers": {
+    "facts": [
+      "A Namco maze game released only in Japan, in February 1989.",
+      "Designed by Akira Usukura, who had designed Splatterhouse the year before.",
+      "61 gardens to clear, with a Yamaha YM2151 soundtrack."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Push the garden walls over to crush enemies, but they come back as eggs that hatch in seconds.",
+      "Don't dawdle: when the time limit runs out, a vampire (Tsukaima) chases you and the music speeds up."
+    ]
+  },
+  "spelunkr": {
+    "facts": [
+      "It started on Atari 8-bit computers in 1983 and reached the arcade in 1985.",
+      "Irem made an arcade sequel in 1986, Spelunker II: 23 no Kagi."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Your air supply is finite, so top it up at every refill point.",
+      "Bats drop deadly guano, and a ghost can haunt you. You can blow it away, but you freeze for a moment."
+    ]
+  },
+  "vaportra": {
+    "facts": [
+      "Data East's 1989 shoot 'em up, known in Japan as Kuuga - Operation Code Vapor Trail.",
+      "Two players fly at once, set in 1999 New York against the terrorist group DAGGER.",
+      "Followed by Rohga: Armor Force and Skull Fang."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Pick your jet to suit you: the Silph is the balanced mid-range plane, and the Valkyrie (modelled on the A-10) has the most firepower."
+    ]
+  },
+  "nibbler": {
+    "facts": [
+      "Rock-Ola's 1982 snake game was the first to have nine scoring digits.",
+      "Tim McVey scored 1,000,042,270 points on 17 January 1984, playing for 44 hours at Twin Galaxies."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "There are no enemies: you only lose a life by biting your own tail."
+    ]
+  },
+  "sectionz": {
+    "facts": [
+      "Capcom, 1985. An astronaut infiltrates an alien space station.",
+      "The station has 26 corridors called sections, from Section A to Section Z, where the final boss waits.",
+      "Stages alternate between horizontal and vertical scrolling."
+    ],
+    "source": "Wikipedia"
+  },
+  "strider": {
+    "facts": [
+      "Capcom, 1989, made with the manga publisher Moto Kikaku. It was Strider Hiryu's video game debut.",
+      "Its gameplay is cited as an influence on Ninja Gaiden, Devil May Cry and God of War.",
+      "The Mega Drive version won Electronic Gaming Monthly's Game of the Year in 1990."
+    ],
+    "source": "Wikipedia"
+  },
+  "mt_shnbi": {
+    "facts": [
+      "Sega's 1987 System 16 ninja game, starring Joe Musashi.",
+      "It topped the Japanese arcade charts in December 1987.",
+      "It was the highest-grossing conversion kit in the US in 1988."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "You have three buttons: attack, jump and ninja magic. Use the magic when you're swamped."
+    ]
+  },
+  "jrpacman": {
+    "facts": [
+      "Developed by General Computer Corporation and released by Bally Midway in 1983.",
+      "The mazes are twice the screen width and scroll, with no wrap-around tunnels.",
+      "Clyde is replaced by a ghost called Tim."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "The bonus items move around the maze, so chase them down."
+    ]
+  },
+  "tigeroad": {
+    "facts": [
+      "Capcom, 1987. You play Lee Wong, rescuing the children of Oh-Lin from the Dragon God Ryuken.",
+      "Home versions came from U.S. Gold on many computers, and a remake on the PC Engine in 1990."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Take the training-area bonus stages: they give health and weapon upgrades."
+    ]
+  },
+  "dogyuun": {
+    "facts": [
+      "Toaplan, 1992. Made by much of the Snow Bros. team, with the emphasis on visuals.",
+      "The team originally planned a mecha game before switching to a vertical shooter."
+    ],
+    "source": "Wikipedia"
+  },
+  "preisle2": {
+    "facts": [
+      "SNK's Neo Geo sequel from 1999 to the 1989 Prehistoric Isle.",
+      "The sequel was teased at the end of the first game's credits, a decade earlier.",
+      "You fly helicopters, shooting dinosaurs and rescuing people."
+    ],
+    "source": "Wikipedia"
+  },
+  "salamand": {
+    "facts": [
+      "Konami's 1986 Gradius spin-off, released as Life Force in North America.",
+      "It introduced a simpler power-up system, two-player co-op, and both horizontal and vertical stages.",
+      "Salamander III was added to Gradius Origins in August 2025."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "You carry on from where you died rather than going back to a checkpoint."
+    ]
+  },
+  "congo": {
+    "facts": [
+      "Sega, 1983, also released as Tip Top. It's an isometric platformer in the style of Zaxxon.",
+      "Ikegami Tsushinki, who had worked on Donkey Kong, is credited with development.",
+      "Computer and Video Games called it essentially Donkey Kong in three dimensions."
+    ],
+    "source": "Wikipedia"
+  },
+  "galaga": {
+    "facts": [
+      "Namco's 1981 sequel to Galaxian, led by Shigeru Yokoyama.",
+      "The captured-ship dual fighter idea came from a film Yokoyama had seen, where a ship was captured by a beam.",
+      "Namco president Masaya Nakamura took an interest in the project."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Let a Boss Galaga capture your ship, then shoot the boss to rescue it for the dual fighter's extra firepower."
+    ]
+  },
+  "mslug": {
+    "facts": [
+      "Created by Nazca Corporation, which merged with SNK in 1996 after the first game.",
+      "Known for its unique visuals and slapstick humour.",
+      "Enemies include rebel armies, aliens, zombies and mummies."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Grab the weapon pick-ups. They are extremely powerful."
+    ]
+  },
+  "joemacr": {
+    "facts": [
+      "Data East, 1991, also known as Caveman Ninja. Ported to the SNES, Genesis, Amiga and more.",
+      "After boss fights you can pick different routes, and there are three exits with different endings."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Your health drains over time except in boss battles, so keep moving."
+    ]
+  },
+  "dangseed": {
+    "facts": [
+      "Namco, 1989. Early versions were called Kristallkern, a name that survives in the end credits.",
+      "Designed by Yuichiro Shinozaki, with music by Yoshinori Nagumo.",
+      "The three ships can combine into the stronger Moon Diver."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "Combine the ships into the Moon Diver for a stronger shield and extra weapons."
+    ]
+  },
+  "exerion": {
+    "facts": [
+      "Developed by Kawa Denshi Giken and published by Jaleco in 1983. Taito released it in North America.",
+      "A pseudo-3D scrolling background and an inertia-based ship were advanced for the time.",
+      "It was Japan's top-grossing new table cabinet in November 1983."
+    ],
+    "source": "Wikipedia",
+    "tips": [
+      "You have two guns: a slow double shot (unlimited) and a fast single shot (limited), so conserve the fast one."
+    ]
   }
 }

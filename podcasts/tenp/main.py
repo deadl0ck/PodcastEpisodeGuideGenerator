@@ -52,6 +52,7 @@ from renderers.tenp_extra_pages_renderer import (
     SHOW_LINKS_BOOKMARK,
     LEAGUE_BOOKMARK,
     NEXT_GAME_BOOKMARK,
+    game_bookmark,
     WAYS_TO_PLAY_BOOKMARK,
     TenPExtraPagesRenderer,
 )
@@ -94,6 +95,7 @@ class TenPGuideMain(BaseGuideMain):
             "games": games,
             "league": league,
             "next_block": next_block,
+            "game_list": _game_list(games, newest),
             "about": _about_text(),
             "our_links": _our_links(episodes),
             "show_links": _show_links(episodes, games),
@@ -119,7 +121,7 @@ class TenPGuideMain(BaseGuideMain):
         year = league["month"][:4] if league else str(datetime.now().year)
         episode_names = [(TocHeading("Ten Pence League and Submissions"), "")]
         if context.get("next_block"):
-            episode_names.append(("Next Month's Game", NEXT_GAME_BOOKMARK))
+            episode_names.append((f"Next Month's Game - {context['next_block']['name']}", NEXT_GAME_BOOKMARK))
         if league:
             episode_names.append((f"{year} League Table", LEAGUE_BOOKMARK))
         episode_names.append(("Ways to Play and How to Submit Your Score", WAYS_TO_PLAY_BOOKMARK))
@@ -130,6 +132,10 @@ class TenPGuideMain(BaseGuideMain):
                 episode_names.append((cleaned_names[index], number, "Click here for scores", f"{number}-scores"))
             else:
                 episode_names.append((cleaned_names[index], number))
+        if context.get("game_list"):
+            episode_names.append((TocHeading("Full Game List"), ""))
+            for number, game in context["game_list"]:
+                episode_names.append((game.title, game_bookmark(number)))
         if context.get("about") or context.get("show_links"):
             episode_names.append((TocHeading("About and Links"), ""))
             if context.get("about"):
@@ -196,6 +202,8 @@ class TenPGuideMain(BaseGuideMain):
         if context.get("league"):
             extra.render_league_table(self.writer, context["league"])
         extra.render_ways_to_play_and_submit(self.writer, (block or {}).get("deadline"))
+        if context.get("game_list"):
+            extra.render_game_list(self.writer, context["game_list"])
         if context.get("about"):
             extra.render_about(self.writer, context["about"], context.get("our_links") or [])
         if context.get("show_links"):
@@ -258,6 +266,13 @@ def _format_duration(raw: str) -> str:
     hours, rest = divmod(int(raw), 3600)
     minutes, seconds = divmod(rest, 60)
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
+def _game_list(games: dict, newest: Episode | None) -> list[tuple[int, object]]:
+    """(episode number, game) for every game already played, A to Z. Next month's game is not played yet."""
+    last = int(newest.episode_number) if newest else 0
+    played = [(number, game) for number, game in games.items() if number <= last and game.title and game.rom]  # no ROM: not a game (e.g. an interview)
+    return sorted(played, key=lambda item: (normalise(item[1].title), item[0]))
 
 
 def _extract_mp3_link(entry: object) -> str:

@@ -5,6 +5,7 @@ All coordinates are PDF points on an A4 portrait page (595 x 842).
 """
 from __future__ import annotations
 
+import io
 import re
 from pathlib import Path
 
@@ -92,7 +93,8 @@ def label_value(c, label: str, value: str, x: float, y: float, width: float) -> 
 
 
 def framed_image(c, path: Path, x: float, y: float, max_w: float, max_h: float,
-                 centre_y: float | None = None, centre_x: float | None = None) -> tuple[float, float]:
+                 centre_y: float | None = None, centre_x: float | None = None,
+                 jpeg: bool = False, top_y: float | None = None) -> tuple[float, float]:
     """Draw a screenshot in a thin frame inside the max_w x max_h box (bottom-left x, y).
 
     Arcade screenshots are small, so they are only ever enlarged by whole steps (never blurred) and
@@ -109,6 +111,8 @@ def framed_image(c, path: Path, x: float, y: float, max_w: float, max_h: float,
         w, h = image.width * scale, image.height * scale
     if centre_y is not None:
         y = centre_y - h / 2
+    if top_y is not None:
+        y = top_y - h
     if centre_x is not None:
         x = centre_x - w / 2
     pad = 3
@@ -116,7 +120,13 @@ def framed_image(c, path: Path, x: float, y: float, max_w: float, max_h: float,
     c.setStrokeColor(RULE)
     c.setLineWidth(1)
     c.roundRect(x - pad, y - pad, w + 2 * pad, h + 2 * pad, 3, stroke=1, fill=1)
-    c.drawImage(ImageReader(image), x, y, w, h)
+    if jpeg:  # photographic artwork: embed as JPEG rather than raw pixels
+        buffer = io.BytesIO()
+        image.save(buffer, "JPEG", quality=88)
+        buffer.seek(0)
+        c.drawImage(ImageReader(buffer), x, y, w, h)
+    else:
+        c.drawImage(ImageReader(image), x, y, w, h)
     return w, h
 
 
