@@ -176,7 +176,7 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
         elif source == "workbook-points":
             c.setFillColor(d.MUTED)
             c.setFont(d.FONT_ITALIC, 8)
-            c.drawString(d.MARGIN, 28, "From the hosts' league spreadsheet. Only points were kept for this month; no scores. "
+            c.drawString(d.MARGIN, 28, "From the hosts' league spreadsheet. Scores were not recorded for this month. "
                                        "= means tied on points.")
         elif source == "workbook":
             c.setFillColor(d.MUTED)

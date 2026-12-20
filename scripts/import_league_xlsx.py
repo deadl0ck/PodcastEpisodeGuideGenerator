@@ -112,11 +112,11 @@ def main() -> int:
             if pts != last:
                 rank, last = i, pts
             tied = sum(1 for _, q in entries if q == pts) > 1
-            rows.append([_ordinal(rank) + ("=" if tied else ""), p, str(pts), ""])
+            rows.append([_ordinal(rank) + ("=" if tied else ""), p, str(pts), "Not Available"])
         added += 1
         print(f"{'write' if write else 'would write'} {path.name} ({len(rows)} players, points only)")
         if write:
-            table = {"kind": "game", "name": title.upper(), "month": month, "columns": ["POS", "NAME", "POINTS", ""],
+            table = {"kind": "game", "name": title.upper(), "month": month, "columns": ["POS", "NAME", "POINTS", "SCORE"],
                      "rows": rows, "source": "workbook-points"}
             path.write_text(json.dumps(table, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"tables: {added} new, {same} identical to saved, {differ} differ")

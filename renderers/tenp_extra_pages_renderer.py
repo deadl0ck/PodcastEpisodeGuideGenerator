@@ -5,6 +5,7 @@ from PIL import Image
 from reportlab.lib import colors
 from reportlab.lib.utils import ImageReader
 import logging
+from pathlib import Path
 from datetime import datetime
 from typing import Any
 
@@ -23,6 +24,7 @@ ABOUT_BOOKMARK = "about"
 SHOW_LINKS_BOOKMARK = "show-links"
 GAME_LIST_BOOKMARK = "game-list"
 WINNERS_BOOKMARK = "previous-winners"
+HOST_PHOTOS = Path(__file__).resolve().parent.parent / "podcasts" / "tenp" / "host_photos"
 SITE_URL = "https://www.tenpencearcade.com/"
 PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.rumzcorp.arcadesidekick"
 EMAIL = "biscuits@tenpencearcade.com"
@@ -267,6 +269,33 @@ class TenPExtraPagesRenderer:
         writer.new_page()
 
     # ------------------------------------------------------------------ about and links
+    @staticmethod
+    def _draw_hosts(c: Any, top: float) -> float:
+        """Circular photos of the two hosts side by side, names underneath. Returns the height used (0 if no photos)."""
+        hosts = [("Shaun Holley", HOST_PHOTOS / "shaun.jpg"), ("Alex Crowley", HOST_PHOTOS / "alex.jpg")]
+        hosts = [(name, path) for name, path in hosts if path.exists()]
+        if not hosts:
+            return 0
+        diameter, gap = 112, 70
+        total = len(hosts) * diameter + (len(hosts) - 1) * gap
+        x = (d.PAGE_W - total) / 2
+        y = top - diameter - 6
+        for name, path in hosts:
+            c.saveState()
+            clip = c.beginPath()
+            clip.circle(x + diameter / 2, y + diameter / 2, diameter / 2)
+            c.clipPath(clip, stroke=0, fill=0)
+            c.drawImage(ImageReader(str(path)), x, y, diameter, diameter)
+            c.restoreState()
+            c.setStrokeColor(d.ACCENT)
+            c.setLineWidth(2)
+            c.circle(x + diameter / 2, y + diameter / 2, diameter / 2, stroke=1, fill=0)
+            c.setFillColor(d.INK)
+            c.setFont(d.FONT_BOLD, 11.5)
+            c.drawCentredString(x + diameter / 2, y - 16, name)
+            x += diameter + gap
+        return diameter + 6 + 16 + 22
+
     def render_about(self, writer: Any, about: str, groups: list) -> None:
         """About the podcast (the site's own blurb) plus the hosts' "Our links"."""
         from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -274,7 +303,7 @@ class TenPExtraPagesRenderer:
         c = writer.canvas
         d.heading(c, "About the Podcast", 800, 22)
         paragraphs = [p.strip() for p in about.split("\n") if p.strip()]
-        y = 750
+        y = 750 - self._draw_hosts(c, 750)
         for text in paragraphs:
             y = d.wrapped(c, text, d.MARGIN + 10, y, d.CONTENT_W - 20, d.FONT, 11.5, 17, d.INK) - 8
         y -= 14
