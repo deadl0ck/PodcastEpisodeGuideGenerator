@@ -12,6 +12,7 @@ from podcasts.common.page_constants import (
     LISTEN_IMAGE_Y,
 )
 from podcasts.tenp.game_images import get_game_image
+from podcasts.tenp.tenp_utils import TenPenceUtils
 from renderers import tenp_design as d
 from renderers.episode_renderer_base import BaseEpisodeRenderer
 
@@ -51,7 +52,7 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
     # ------------------------------------------------------------------ episode page
     def _render_single_episode_page(self, writer: Any, episode: Any) -> None:
         c = writer.canvas
-        d.heading(c, episode.title, 800, 17)
+        d.heading(c, TenPenceUtils.display_title(episode), 800, 17)
         d.wrapped(c, d.clean_description(episode.description), d.MARGIN, 770, d.CONTENT_W, d.FONT, 10.5, 14.5, d.INK,
                   centre=True, max_lines=3)
 

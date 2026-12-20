@@ -30,14 +30,20 @@ _DISCUSSION_PREFIXES = [
 
 class TenPenceUtils:
     @staticmethod
+    def display_title(episode) -> str:
+        """'Ten Pence Arcade - 232 - Exerion', aired 'Thu, 20 Nov 2026' -> 'Nov 26 - Episode 232 - Exerion'."""
+        title = episode.title
+        if title.startswith(_TITLE_PREFIX):
+            title = title.replace(_TITLE_PREFIX, "", 1)
+        title = title.strip()
+        number, _, game = title.partition(" - ")
+        label = f"Episode {number} - {game}" if game else title
+        aired = re.search(r"\b([A-Z][a-z]{2})[a-z]*\s+(\d{4})\b", getattr(episode, "published", "") or "")
+        return f"{aired.group(1)} {aired.group(2)[2:]} - {label}" if aired else label
+
+    @staticmethod
     def replace_title_text(episodes: list) -> list[str]:
-        cleaned = []
-        for episode in episodes:
-            title = episode.title
-            if title.startswith(_TITLE_PREFIX):
-                title = title.replace(_TITLE_PREFIX, "", 1)
-            cleaned.append(title.strip())
-        return cleaned
+        return [TenPenceUtils.display_title(episode) for episode in episodes]
 
     @staticmethod
     def extract_date_time(data: str) -> str:
