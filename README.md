@@ -32,6 +32,8 @@ Each run produces:
 - [Ten Pence AI Extraction](#ten-pence-ai-extraction)
 - [Ten Pence Guide Pages](#ten-pence-guide-pages)
 - [Developer Notes](#developer-notes)
+
+- **League workbook import and Previous Winners.** `scripts/import_league_xlsx.py <workbook.xlsx> [--write]` reads the hosts' High Score League spreadsheet (stdlib reader, `podcasts/tenp/league_xlsx.py`; comments are ignored). With `--write` it saves per-game score tables for 2025/2026 games that have none in `.cache/10P/scores` (marked "From the hosts' league spreadsheet"; site and archive.org tables are never overwritten, differences are only reported) and writes `podcasts/tenp/winners.json`, the top three per year behind the last page, "Previous Winners". Rerun it whenever the hosts send a new workbook.
 - [Unit Tests](#unit-tests)
 - [Dependencies](#dependencies)
 

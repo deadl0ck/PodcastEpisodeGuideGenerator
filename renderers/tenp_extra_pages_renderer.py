@@ -5,6 +5,7 @@ from PIL import Image
 from reportlab.lib import colors
 from reportlab.lib.utils import ImageReader
 import logging
+from datetime import datetime
 from typing import Any
 
 from podcasts.tenp.company_logos import get_company_logo
@@ -21,6 +22,7 @@ WAYS_TO_PLAY_BOOKMARK = "ways-to-play"
 ABOUT_BOOKMARK = "about"
 SHOW_LINKS_BOOKMARK = "show-links"
 GAME_LIST_BOOKMARK = "game-list"
+WINNERS_BOOKMARK = "previous-winners"
 SITE_URL = "https://www.tenpencearcade.com/"
 PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.rumzcorp.arcadesidekick"
 EMAIL = "biscuits@tenpencearcade.com"
@@ -306,6 +308,50 @@ class TenPExtraPagesRenderer:
         d.footer(c)
         writer.new_page()
 
+    def render_previous_winners(self, writer: Any, podiums: dict[str, list[dict]]) -> None:
+        """Top three of every season, newest first. ``podiums`` is {year: [{"name", "points", "games"} x3]}."""
+        writer.create_bookmark(WINNERS_BOOKMARK)
+        c = writer.canvas
+        d.heading(c, "Previous Winners", 800, 22)
+        c.setFillColor(d.MUTED)
+        c.setFont(d.FONT, 10)
+        c.drawCentredString(d.PAGE_W / 2, 768, "The top three in the Ten Pence league each year, by total points")
+        years = sorted(podiums, reverse=True)
+        x0, year_w = d.MARGIN, 52
+        cell_w = (d.CONTENT_W - year_w) / 3
+        top, row_h = 738, 52
+        for i, label in enumerate(("1st", "2nd", "3rd")):
+            x = x0 + year_w + i * cell_w
+            c.setFillColor(d.PODIUM[i])
+            c.roundRect(x + 2, top - 22, cell_w - 4, 22, 5, stroke=0, fill=1)
+            c.setFillColor(d.INK)
+            c.setFont(d.FONT_BOLD, 11)
+            c.drawCentredString(x + cell_w / 2, top - 15.5, label)
+        y = top - 28
+        for n, year in enumerate(years):
+            if n % 2 == 0:
+                c.setFillColor(d.ZEBRA)
+                c.rect(x0, y - row_h + 6, d.CONTENT_W, row_h - 2, stroke=0, fill=1)
+            c.setFillColor(d.ACCENT)
+            c.setFont(d.FONT_BOLD, 15)
+            c.drawString(x0 + 6, y - 24, year)
+            for i, entry in enumerate(podiums[year][:3]):
+                cx = x0 + year_w + i * cell_w + cell_w / 2
+                c.setFillColor(d.INK)
+                c.setFont(d.FONT_BOLD, 10)
+                c.drawCentredString(cx, y - 20, d_fit(entry["name"], d.FONT_BOLD, 10, cell_w - 10))
+                c.setFillColor(d.MUTED)
+                c.setFont(d.FONT, 8.5)
+                c.drawCentredString(cx, y - 33, f"{entry['points']} pts from {entry['games']} games")
+            y -= row_h
+        if years and years[0] == str(datetime.now().year):
+            c.setFillColor(d.MUTED)
+            c.setFont(d.FONT_ITALIC, 8)
+            c.drawString(d.MARGIN, 28, f"{years[0]} is the table so far, until the year's final game is scored.")
+        writer.insert_jump_to_toc_link()
+        d.footer(c)
+        writer.new_page()
+
     def render_show_links(self, writer: Any, entries: list[tuple[str, list[tuple[str, str]]]]) -> None:
         """Every episode's show links, newest episode first. ``entries`` is [(episode heading, [(title, url)])]."""
         from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -368,6 +414,10 @@ def game_bookmark(episode: Any) -> str:
 
 def _short_url(url: str) -> str:
     return url.split("://", 1)[-1].removeprefix("www.").rstrip("/")
+
+
+def d_fit(text: str, font: str, size: float, width: float) -> str:
+    return _fit(text, font, size, width)
 
 
 def _fit(text: str, font: str, size: float, width: float) -> str:

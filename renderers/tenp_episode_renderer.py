@@ -173,6 +173,10 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
             c.setFillColor(d.MUTED)
             c.setFont(d.FONT_ITALIC, 8)
             c.drawString(d.MARGIN, 28, f"From an archived copy of the website table ({taken}); late entries may be missing.")
+        elif source == "workbook":
+            c.setFillColor(d.MUTED)
+            c.setFont(d.FONT_ITALIC, 8)
+            c.drawString(d.MARGIN, 28, "From the hosts' league spreadsheet.")
         writer.insert_jump_to_toc_link()
         d.footer(c)
         writer.new_page()

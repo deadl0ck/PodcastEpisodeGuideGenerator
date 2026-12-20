@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 import os
 import pickle
@@ -49,6 +50,7 @@ from pdf_writer_base import TocHeading
 from renderers.tenp_episode_renderer import TenPEpisodeRenderer
 from renderers.tenp_extra_pages_renderer import (
     ABOUT_BOOKMARK,
+    WINNERS_BOOKMARK,
     SHOW_LINKS_BOOKMARK,
     LEAGUE_BOOKMARK,
     NEXT_GAME_BOOKMARK,
@@ -96,6 +98,7 @@ class TenPGuideMain(BaseGuideMain):
             "league": league,
             "next_block": next_block,
             "game_list": _game_list(games, newest),
+            "winners": _winners(),
             "about": _about_text(),
             "our_links": _our_links(episodes),
             "show_links": _show_links(episodes, games),
@@ -136,12 +139,14 @@ class TenPGuideMain(BaseGuideMain):
             episode_names.append((TocHeading("Full Game List"), ""))
             for number, game in context["game_list"]:
                 episode_names.append((game.title, game_bookmark(number)))
-        if context.get("about") or context.get("show_links"):
+        if context.get("about") or context.get("show_links") or context.get("winners"):
             episode_names.append((TocHeading("About and Links"), ""))
             if context.get("about"):
                 episode_names.append(("About the Podcast and Our Links", ABOUT_BOOKMARK))
             if context.get("show_links"):
                 episode_names.append(("Show Links from the Episodes", SHOW_LINKS_BOOKMARK))
+            if context.get("winners"):
+                episode_names.append(("Previous Winners", WINNERS_BOOKMARK))
         self.write_standard_toc(
             episode_names,
             TOC_TEXT,
@@ -208,6 +213,16 @@ class TenPGuideMain(BaseGuideMain):
             extra.render_about(self.writer, context["about"], context.get("our_links") or [])
         if context.get("show_links"):
             extra.render_show_links(self.writer, context["show_links"])
+        if context.get("winners"):
+            extra.render_previous_winners(self.writer, context["winners"])
+
+
+def _winners() -> dict:
+    """Top three per season from winners.json (written by scripts/import_league_xlsx.py)."""
+    try:
+        return json.loads((Path(__file__).parent / "winners.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def _about_text() -> str:
