@@ -129,19 +129,26 @@ class TenPExtraPagesRenderer:
 
     @staticmethod
     def _next_game_images(game_info: Any | None) -> list[tuple[str, Any]]:
-        """Up to four (caption, path): gameplay, title screen, cabinet and control panel photos if supplied, then the flyer and game logo."""
+        """Up to four (caption, path). Chosen in priority order, then shown in reading order."""
         if not game_info or not game_info.rom:
             return []
-        found = []
-        if game_info.mame_title:
-            found.append(("Gameplay", get_game_image(game_info.rom, game_info.mame_title)))
-            found.append(("Title screen", get_game_image(game_info.rom, game_info.mame_title, "Named_Titles")))
-        found.append(("Arcade cabinet", get_manual_image(game_info.rom, "cabinet")))
-        found.append(("Control panel", get_manual_image(game_info.rom, "cpanel")))
-        if game_info.mame_title:
-            found.append(("Arcade flyer", get_game_image(game_info.rom, game_info.mame_title, "Named_Boxarts")))
-            found.append(("Game logo", get_game_image(game_info.rom, game_info.mame_title, "Named_Logos")))
-        return [(caption, path) for caption, path in found if path][:4]
+        rom, title = game_info.rom, game_info.mame_title
+        first = get_game_image(rom, title) if title else None
+        second = get_game_image(rom, title, "FBNeo_Snaps") if title else None
+        if first and second and first.read_bytes() == second.read_bytes():
+            second = None  # same picture from both sets: not a second view
+        by_caption = {
+            "Gameplay": first,
+            "More gameplay": second,
+            "Title screen": get_game_image(rom, title, "Named_Titles") if title else None,
+            "Arcade cabinet": get_manual_image(rom, "cabinet"),
+            "Control panel": get_manual_image(rom, "cpanel"),
+            "Arcade flyer": get_game_image(rom, title, "Named_Boxarts") if title else None,
+            "Game logo": get_game_image(rom, title, "Named_Logos") if title else None,
+        }
+        priority = ["Gameplay", "Title screen", "More gameplay", "Arcade cabinet", "Control panel", "Arcade flyer", "Game logo"]
+        chosen = [caption for caption in priority if by_caption[caption]][:4]
+        return [(caption, by_caption[caption]) for caption in by_caption if caption in chosen]
 
     @staticmethod
     def _draw_image_grid(c: Any, images: list[tuple[str, Any]], top: float) -> None:

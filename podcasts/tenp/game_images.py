@@ -1,6 +1,6 @@
 """Game screenshots for the Ten Pence Arcade guide, fetched from the web once and cached.
 
-Source: the public libretro-thumbnails/MAME set on GitHub, whose files are named after MAME's game titles
+Source: the public libretro-thumbnails/MAME set (plus FBNeo_-_Arcade_Games for a second screenshot) on GitHub, whose files are named after MAME's game titles
 (``Named_Snaps/<title>.png`` for gameplay, ``Named_Titles/`` for title screens). Each image is saved under
 ``.cache/10P/games/``; a game that can't be found gets a dated ``.missing`` marker so it is not requested
 again on every run, only retried after RETRY_AFTER_DAYS.
@@ -20,10 +20,23 @@ from cache_paths import get_podcast_cache_root
 
 logger = logging.getLogger(__name__)
 
-BASE_URL = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master"
-KINDS = ("Named_Snaps", "Named_Titles", "Named_Boxarts", "Named_Logos")
+RAW_URL = "https://raw.githubusercontent.com/libretro-thumbnails"
+# kind -> (repository, folder). "FBNeo_Snaps" is the FinalBurn Neo set's own screenshot of the game: a second view.
+SOURCES = {
+    "Named_Snaps": ("MAME", "Named_Snaps"),
+    "Named_Titles": ("MAME", "Named_Titles"),
+    "Named_Boxarts": ("MAME", "Named_Boxarts"),
+    "Named_Logos": ("MAME", "Named_Logos"),
+    "FBNeo_Snaps": ("FBNeo_-_Arcade_Games", "Named_Snaps"),
+}
+KINDS = tuple(SOURCES)
 RETRY_AFTER_DAYS = 30
 HTTP_TIMEOUT = (10, 30)
+
+
+def _url(kind: str, name: str) -> str:
+    repo, folder = SOURCES[kind]
+    return f"{RAW_URL}/{repo}/master/{folder}/{quote(name)}.png"
 
 
 def cache_dir() -> Path:
@@ -58,9 +71,10 @@ def _name_index(kind: str) -> dict[str, list[str]]:
         except (OSError, ValueError):
             pass
     try:
-        top = requests.get("https://api.github.com/repos/libretro-thumbnails/MAME/git/trees/master", timeout=HTTP_TIMEOUT).json()
-        sha = next(x["sha"] for x in top["tree"] if x["path"] == kind)
-        listing = requests.get(f"https://api.github.com/repos/libretro-thumbnails/MAME/git/trees/{sha}", timeout=(10, 60)).json()
+        repo, folder = SOURCES[kind]
+        top = requests.get(f"https://api.github.com/repos/libretro-thumbnails/{repo}/git/trees/master", timeout=HTTP_TIMEOUT).json()
+        sha = next(x["sha"] for x in top["tree"] if x["path"] == folder)
+        listing = requests.get(f"https://api.github.com/repos/libretro-thumbnails/{repo}/git/trees/{sha}", timeout=(10, 60)).json()
         if listing.get("truncated"):
             logger.warning("Thumbnail listing for %s was truncated; some names may be missing", kind)
         index: dict[str, list[str]] = {}
@@ -90,7 +104,7 @@ def get_game_image(rom: str, mame_title: str, kind: str = "Named_Snaps") -> Path
 
     names = _candidates(mame_title)
     for name in names:
-        url = f"{BASE_URL}/{kind}/{quote(name)}.png"
+        url = _url(kind, name)
         try:
             response = requests.get(url, timeout=HTTP_TIMEOUT)
         except requests.RequestException as exc:
@@ -106,7 +120,7 @@ def get_game_image(rom: str, mame_title: str, kind: str = "Named_Snaps") -> Path
         if name in names:
             continue
         try:
-            response = requests.get(f"{BASE_URL}/{kind}/{quote(name)}.png", timeout=HTTP_TIMEOUT)
+            response = requests.get(_url(kind, name), timeout=HTTP_TIMEOUT)
         except requests.RequestException:
             return None
         if response.status_code == 200 and response.content[:4] == b"\x89PNG":
