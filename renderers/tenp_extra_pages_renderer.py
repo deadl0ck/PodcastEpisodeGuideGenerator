@@ -9,7 +9,7 @@ from typing import Any
 
 from podcasts.tenp.company_logos import get_company_logo
 from podcasts.tenp.game_facts import get_game_facts
-from podcasts.tenp.game_images import get_game_image, get_manual_image
+from podcasts.tenp.game_images import get_game_image, get_manual_image, same_picture
 from renderers import tenp_design as d
 from renderers.tenp_episode_renderer import draw_table
 
@@ -135,7 +135,7 @@ class TenPExtraPagesRenderer:
         rom, title = game_info.rom, game_info.mame_title
         first = get_game_image(rom, title) if title else None
         second = get_game_image(rom, title, "FBNeo_Snaps") if title else None
-        if first and second and first.read_bytes() == second.read_bytes():
+        if first and second and same_picture(first, second):
             second = None  # same picture from both sets: not a second view
         by_caption = {
             "Gameplay": first,

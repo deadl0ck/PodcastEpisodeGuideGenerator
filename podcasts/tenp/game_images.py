@@ -145,3 +145,17 @@ def get_manual_image(rom: str, kind: str) -> Path | None:
         if rom and image.exists():
             return image
     return None
+
+
+def same_picture(first: Path, second: Path, tolerance: float = 3.0) -> bool:
+    """True when two image files show the same picture (compared as small greyscale copies), whatever their encoding.
+
+    Real second screenshots differ by 5 or more on a 0-255 scale; the same frame saved twice differs by under 1.
+    """
+    from PIL import Image, ImageChops, ImageStat
+    try:
+        with Image.open(first) as a, Image.open(second) as b:
+            diff = ImageChops.difference(a.convert("L").resize((128, 128)), b.convert("L").resize((128, 128)))
+    except OSError:
+        return False
+    return ImageStat.Stat(diff).mean[0] < tolerance

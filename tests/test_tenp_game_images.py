@@ -55,3 +55,17 @@ def test_network_error_leaves_no_marker(monkeypatch, tmp_path):
 
 def test_illegal_characters_use_libretro_names():
     assert gi._thumbnail_name("Ghosts'n Goblins (World? set 1)") == "Ghosts'n Goblins (World_ set 1)"
+
+
+def test_same_picture_ignores_encoding_but_not_content(tmp_path):
+    from PIL import Image
+    from podcasts.tenp.game_images import same_picture
+    base = Image.new("RGB", (64, 48), "navy")
+    base.paste("yellow", (10, 10, 40, 30))
+    base.save(tmp_path / "a.png")
+    base.convert("P").save(tmp_path / "b.png")           # same frame, different encoding
+    other = Image.new("RGB", (64, 48), "navy")
+    other.paste("yellow", (40, 25, 60, 45))
+    other.save(tmp_path / "c.png")                        # a different frame
+    assert same_picture(tmp_path / "a.png", tmp_path / "b.png")
+    assert not same_picture(tmp_path / "a.png", tmp_path / "c.png")
