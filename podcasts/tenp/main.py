@@ -161,7 +161,7 @@ class TenPGuideMain(BaseGuideMain):
         ai: BasicAI = context["next_month_ai"]
 
         cached = cache.get_next_months_game(episode.episode_number)
-        if cached != NextMonthsGameCache.NO_GAME:
+        if cached not in (NextMonthsGameCache.NO_GAME, "No Game"):
             return cached, "cache"
 
         if episode.episode_number in NEXT_MONTHS_GAMES_OVERRIDES:
@@ -179,8 +179,9 @@ class TenPGuideMain(BaseGuideMain):
             self._ai_disabled_notice_logged = True
             source = "fallback"
 
-        cache.add_game_to_cache(episode.episode_number, result)
-        cache.save()
+        if result != "No Game":  # try again next run, e.g. after a new heading is taught to the parser
+            cache.add_game_to_cache(episode.episode_number, result)
+            cache.save()
         return result, source
 
     def build_pages(self, episodes: list[Episode], context: dict) -> None:

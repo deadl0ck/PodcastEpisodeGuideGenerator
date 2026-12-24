@@ -408,5 +408,17 @@
       "RANK STANDARD"
     ],
     "deadline": "SATURDAY 19th DECEMBER 2026 5PM UK TIME."
+  },
+  "234": {
+    "title": "Mystic Warriors",
+    "rom": "mystwarr",
+    "mame_title": "Mystic Warriors (Europe ver EAA)",
+    "developer": "Konami",
+    "year": "1993",
+    "settings": [
+      "No. PLAYERS: 2",
+      "**THESE ARE DEFAULT SETTINGS**"
+    ],
+    "deadline": "SATURDAY 16th JANUARY 2027 5PM UK TIME."
   }
 }

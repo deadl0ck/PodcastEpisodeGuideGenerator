@@ -5,11 +5,11 @@ import logging
 import re
 
 from env_var_utils import EnvVarUtils, TEN_P_GEMINI_API_KEY
+from podcasts.tenp.game_info import _HEADING
 
 logger = logging.getLogger(__name__)
 
 
-_HEADING = re.compile(r"^\s*next\b[^\n]{0,40}\bgame\s*:?\s*$", re.I)
 
 
 def extract_next_game_from_text(text: str) -> str | None:

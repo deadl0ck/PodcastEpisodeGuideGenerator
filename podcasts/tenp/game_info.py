@@ -22,7 +22,9 @@ logger = logging.getLogger(__name__)
 GAMES_FILE = Path(__file__).with_name("games.json")
 MAME_DAT_URL = "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/mame/MAME.dat"
 
-_HEADING = re.compile(r"^\s*next\b[^\n]{0,40}\bgame\s*:?\s*$", re.I)
+# "Next show's game", "Next Ten Pence League Game" or, around New Year, "First league game of 2027".
+NEXT_GAME_HEADING = r"(?:next\b[^\n]{0,40}?\bgame|(?:first|last|final)\b[^\n.]{0,20}?\bleague game(?: of 20\d\d)?)"
+_HEADING = re.compile(rf"^\s*{NEXT_GAME_HEADING}\s*:?\s*$", re.I)
 _STOP = re.compile(r"^\s*(submit your score|deadline|get your roms|show links|x\b|twitter)", re.I)
 _YEAR = re.compile(r"\b(19[6-9]\d|20[0-4]\d)\b")
 _PICK = re.compile(r"^\s*[\w .]{1,25}[’']s\s+pick\s*:?\s*$", re.I)   # "Alex's Pick" credit line above the game name

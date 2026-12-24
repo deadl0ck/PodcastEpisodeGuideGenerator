@@ -5,6 +5,7 @@ All coordinates are PDF points on an A4 portrait page (595 x 842).
 """
 from __future__ import annotations
 
+import html
 import io
 import re
 from pathlib import Path
@@ -15,6 +16,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import ImageReader, simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+
+from podcasts.tenp.game_info import NEXT_GAME_HEADING
 
 PAGE_W, PAGE_H = A4
 MARGIN = 40
@@ -184,6 +187,15 @@ def tidy_deadline(text: str) -> str:
 
 
 def clean_description(text: str) -> str:
-    """The feed glues the headline onto the blurb ('... IS OUT! EXERIONIn this episode'); keep the blurb."""
-    match = re.search(r"In this episode", text or "")
-    return text[match.start():].strip() if match else (text or "").strip()
+    """The feed glues the headline, blurb and notes together; keep the blurb only.
+
+    '... IS OUT! EXERIONIn this episode: news. NEXT SHOW'S GAME ...' -> 'In this episode: news.'
+    """
+    text = html.unescape(text or "").replace("\xa0", " ")
+    # Drop a leading "TEN PENCE ARCADE ... 231 IS OUT! ANTEATERhttps://www. tenpencearcade. com/." headline
+    text = re.sub(r"(?i)^\s*TEN PENCE ARCADE\b.{0,80}?tenpencearcade\. ?com/[. ]*", "", text)
+    text = re.split(rf"(?i){NEXT_GAME_HEADING}\s*:", text)[0]
+    match = re.search(r"(?i)(discussed )?in this (episode|show)\b", text)
+    if match:
+        text = text[match.start():]
+    return re.sub(r"\.{2}(?!\.)", ".", text).strip()

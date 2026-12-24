@@ -85,3 +85,14 @@ def test_parse_next_game_block_skips_pick_credit_line():
     assert block["rom"] == "shinobi"
     assert block["maker_year"] == "Sega 1987"
     assert "LIVES: 3" in block["settings"]
+
+
+def test_first_league_game_of_year_heading():
+    block = parse_next_game_block("<p>Flames.</p><p>FIRST LEAGUE GAME OF 2027:<br />Mystic Warriors<br />"
+                                  "Konami 1993<br />ROM: mystwarr</p><p>SUBMIT YOUR SCORE</p>")
+    assert (block["name"], block["rom"]) == ("Mystic Warriors", "mystwarr")
+
+
+def test_description_stops_before_next_game():
+    text = "NO. 233 IS OUT! ORDYENEDiscussed in this episode:\xa0Coal.. FIRST LEAGUE GAME OF 2027: Mystic Warriors."
+    assert clean_description(text) == "Discussed in this episode: Coal."

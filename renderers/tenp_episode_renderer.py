@@ -127,7 +127,13 @@ class TenPEpisodeRenderer(BaseEpisodeRenderer):
             c.setFont(d.FONT_BOLD, 7.5)
             c.drawString(text_x, y, "SETTINGS")
             y -= 14
-            for line in d.tidy_settings(game.settings)[:6]:
+            lines: list[str] = []
+            for setting in d.tidy_settings(game.settings)[:6]:
+                if lines and len(setting) < 20 and len(lines[-1]) + len(setting) < 45:
+                    lines[-1] += f"  ·  {setting}"   # short values share a line so the list fits the panel
+                else:
+                    lines.append(setting)
+            for line in lines:
                 y = d.wrapped(c, line, text_x, y, col_w, d.FONT, 9.5, 12.5, d.INK, max_lines=2)
 
     def _draw_listen_badge(self, writer: Any, episode: Any) -> None:
