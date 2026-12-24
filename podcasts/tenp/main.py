@@ -137,8 +137,10 @@ class TenPGuideMain(BaseGuideMain):
                 episode_names.append((cleaned_names[index], number))
         if context.get("game_list"):
             episode_names.append((TocHeading("Full Game List"), ""))
+            aired = {int(e.episode_number): TenPenceUtils.title_parts(e)[0] for e in episodes}
             for number, game in context["game_list"]:
-                episode_names.append((game.title, game_bookmark(number)))
+                details = ", ".join(part for part in (aired.get(number), f"Episode {number}") if part)
+                episode_names.append((f"{game.title} ({details})", game_bookmark(number)))
         if context.get("about") or context.get("show_links") or context.get("winners"):
             episode_names.append((TocHeading("About and Links"), ""))
             if context.get("about"):
