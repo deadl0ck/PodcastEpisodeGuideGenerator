@@ -46,7 +46,7 @@ from podcasts.tenp.pdf_writer import PDFWriter
 from podcasts.tenp.tenp_utils import TenPenceUtils
 from datetime import datetime
 
-from pdf_writer_base import TocHeading
+from pdf_writer_base import TocHeading, TocRow
 from renderers.tenp_episode_renderer import TenPEpisodeRenderer
 from renderers.tenp_extra_pages_renderer import (
     ABOUT_BOOKMARK,
@@ -138,9 +138,11 @@ class TenPGuideMain(BaseGuideMain):
         if context.get("game_list"):
             episode_names.append((TocHeading("Full Game List"), ""))
             aired = {int(e.episode_number): TenPenceUtils.title_parts(e)[0] for e in episodes}
-            for number, game in context["game_list"]:
-                details = ", ".join(part for part in (aired.get(number), f"Episode {number}") if part)
-                episode_names.append((f"{game.title} ({details})", game_bookmark(number)))
+            titles = [game.title for _, game in context["game_list"]]
+            for number, game in context["game_list"]:   # columns: game | date | episode
+                row = TocRow(game.title, aired.get(number, ""), f"Episode {number}",
+                             samples=[titles, list(aired.values()), ["x"]])
+                episode_names.append((row, game_bookmark(number)))
         if context.get("about") or context.get("show_links") or context.get("winners"):
             episode_names.append((TocHeading("About and Links"), ""))
             if context.get("about"):

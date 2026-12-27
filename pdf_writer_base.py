@@ -45,9 +45,11 @@ class TocHeading(str):
 class TocRow(str):
     """A table-of-contents line shown as aligned columns (e.g. date | episode | title); ``str()`` is the joined text."""
 
-    def __new__(cls, *columns: str):
+    def __new__(cls, *columns: str, samples: list[list[str]] | None = None):
+        """``samples``: widest text per column (the last is ignored), when the default date/episode widths do not suit."""
         row = super().__new__(cls, " - ".join(columns))
         row.columns = tuple(columns)
+        row.samples = samples
         return row
 
 
@@ -500,7 +502,7 @@ class BasePDFWriter:
                 link_colour = self._toc_link_colour or toc_font_colour
                 columns = toc_title.columns
                 widths = [max(self.canvas.stringWidth(sample, toc_font, toc_font_size) for sample in samples)
-                          for samples in self._toc_column_samples(len(columns))]
+                          for samples in (toc_title.samples or self._toc_column_samples(len(columns)))]
                 gap = 0.4 * cm
                 starts = [x * cm]
                 for width in widths[:-1]:
