@@ -33,7 +33,7 @@ Each run produces:
 - [Ten Pence Guide Pages](#ten-pence-guide-pages)
 - [Developer Notes](#developer-notes)
 
-- **League workbook import and Previous Winners.** `scripts/import_league_xlsx.py <workbook.xlsx> [--write]` reads the hosts' High Score League spreadsheet (stdlib reader, `podcasts/tenp/league_xlsx.py`; player comments are ignored). With `--write` it saves per-game score tables into `.cache/10P/scores` for 2025/2026 games that have none (footer: "From the hosts' league spreadsheet"), and points-only tables for 2024 games from the `LEAGUE2024` sheet (SCORE column shows "Not Available"; ties shown as "10th="). Site and archive.org tables are never overwritten; differences are only reported (a name contained in another, or a one-letter typo, counts as the same player). It also writes `podcasts/tenp/winners.json`, the top three per year behind the last page, "Previous Winners". Rerun it whenever the hosts send a new workbook.
+- **League workbook import and Previous Winners.** `scripts/import_league_xlsx.py <workbook.xlsx> [--write]` reads the hosts' High Score League spreadsheet (stdlib reader, `podcasts/tenp/league_xlsx.py`; player comments are ignored). With `--write` it saves per-game score tables into `podcasts/tenp/scores.json` for 2025/2026 games that have none (footer: "From the hosts' league spreadsheet"), and points-only tables for 2024 games from the `LEAGUE2024` sheet (SCORE column shows "Not Available"; ties shown as "10th="). Site and archive.org tables are never overwritten; differences are only reported (a name contained in another, or a one-letter typo, counts as the same player). It also writes `podcasts/tenp/winners.json`, the top three per year behind the last page, "Previous Winners". Rerun it whenever the hosts send a new workbook.
 - **Older archive.org layout.** `parse_tables` also reads the 2024 page layout (game name alone heading a POINTS / SCORE table), so `scripts/backfill_scores_wayback.py` recovers those months (Yie Ar Kung-Fu, Sep 2024). `NAME_FIXES` in `scores_snapshot.py` corrects known typos on the site's tables when they are read.
 - **Hosts on the About page.** Round photos of Shaun Holley and Alex Crowley come from `podcasts/tenp/host_photos/shaun.jpg` and `alex.jpg` (a missing file is skipped).
 - [Unit Tests](#unit-tests)
@@ -624,6 +624,7 @@ Data and caches (all under `.cache/10P/`, nothing is fetched twice):
 - `podcasts/tenp/game_facts.json` (committed): fun facts and tips per ROM, from Wikipedia and similar; games without an entry just show no panel.
 - `podcasts/tenp/company_logos/` (committed): developer logos, named after the company in lower case (`capcom.png`), matched to the start of the game's developer text; add a PNG to cover a new company.
 - The "Next show's game" block can carry a credit line such as "Alex's Pick" before the game name; the parser skips it. All 10P games are arcade games: trust the notes' `ROM:` line.
+- All score tables live in `podcasts/tenp/scores.json` (committed; one player per line). Commit it when a run changes it.
 - Scores are snapshotted from the site's High Scores page (at most every 6 hours, past months frozen). `scripts/backfill_scores_wayback.py` recovers older months from the Wayback Machine (one-off).
 - `adb.arcadeitalia.net` blocks bots and is deliberately not used.
 

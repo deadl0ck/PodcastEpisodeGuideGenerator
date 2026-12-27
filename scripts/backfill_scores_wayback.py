@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cache_paths import get_podcast_cache_root  # noqa: E402
 from podcasts.tenp.game_info import game_name_from_title, normalise  # noqa: E402
-from podcasts.tenp.scores_snapshot import SCORES_URL, _write, parse_tables, scores_dir  # noqa: E402
+from podcasts.tenp.scores_snapshot import SCORES_URL, load_scores, parse_tables, save_scores  # noqa: E402
 
 CDX = "https://web.archive.org/cdx/search/cdx"
 HEADERS = {"User-Agent": "PodcastEpisodeGuideGenerator backfill (one-off, polite)"}
@@ -59,6 +59,7 @@ def main() -> None:
     stamps = sorted((r[0] for r in rows), reverse=True)   # newest first
     print(f"{len(stamps)} distinct snapshots")
     saved: set[str] = set()
+    data = load_scores()
     for stamp in stamps:
         response = _fetch(f"https://web.archive.org/web/{stamp}id_/{SCORES_URL}")
         if response is None:
@@ -73,15 +74,16 @@ def main() -> None:
             if len(episodes) != 1 or key in saved:
                 continue
             month = datetime.strptime(episodes[0].published, "%a, %d %b %Y").strftime("%Y-%m")
-            path = scores_dir() / f"game-{month}-{key}.json"
-            if path.exists():
+            slot = f"{month}-{key}"
+            if slot in data["games"]:
                 saved.add(key)
                 continue
             table["month"] = month
             table["source"] = f"wayback {stamp}"
-            print(f"  {table['name']}: {len(table['rows'])} rows from snapshot {stamp} -> {path.name}")
+            print(f"  {table['name']}: {len(table['rows'])} rows from snapshot {stamp} -> {slot}")
             if not args.dry_run:
-                _write(path, table)
+                data["games"][slot] = table
+                save_scores(data)
             saved.add(key)
     print(f"{len(saved)} games recovered")
 

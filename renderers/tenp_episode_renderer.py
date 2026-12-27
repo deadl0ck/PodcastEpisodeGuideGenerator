@@ -233,5 +233,7 @@ def draw_table(c: Any, columns: list[str], rows: list[list[str]], top: float, po
         c.drawString(x0 + widths[0], y, row[1][:44])
         c.drawRightString(x_right[2], y, row[2])
         c.drawRightString(x_right[3], y, row[3])
+        if d.is_host(row[1]):
+            d.host_box(c, d.MARGIN + 0.7, y - 3.3, d.CONTENT_W - 1.4, row_h - 1.4)
         y -= row_h
     return y

@@ -9,6 +9,7 @@ import html
 import io
 import re
 from pathlib import Path
+from typing import Any
 
 from PIL import Image
 from reportlab.lib import colors
@@ -184,6 +185,23 @@ def tidy_deadline(text: str) -> str:
     out = re.sub(r"\b(\d{1,2})(Am|Pm)\b", lambda m: m.group(1) + m.group(2).lower(), out)
     out = re.sub(r"\bUk\b", "UK", out).replace(" UK Time", " UK time")
     return re.sub(r"(\d{4}) (\d{1,2}(?:am|pm))", r"\1, \2", out)
+
+
+HOST_NAMES = {"shaun", "alex"}
+HOST_RED = colors.HexColor("#d62828")
+
+
+def is_host(player: str) -> bool:
+    return (player or "").strip().lower() in HOST_NAMES
+
+
+def host_box(c: Any, x: float, y: float, width: float, height: float) -> None:
+    """Red outline marking a host's entry in a score table."""
+    c.saveState()
+    c.setStrokeColor(HOST_RED)
+    c.setLineWidth(1.4)
+    c.rect(x, y, width, height, stroke=1, fill=0)
+    c.restoreState()
 
 
 def clean_description(text: str) -> str:

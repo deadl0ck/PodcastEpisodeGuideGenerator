@@ -1,10 +1,10 @@
-"""Snapshots of the Ten Pence Arcade high-score tables, kept on disk.
+"""Every Ten Pence Arcade high-score table, kept in one committed file: ``podcasts/tenp/scores.json``.
 
 tenpencearcade.com/p/high-scores/ only ever shows the CURRENT month's game table and league table, so each
 table is saved the first time it is seen and refreshed only while the page still shows that month. Once the
-site moves on to a new month the old file is never touched again.
+site moves on to a new month the old entry is never touched again.
 
-Files: ``.cache/10P/scores/game-<YYYY-MM>-<game>.json`` and ``league-<YYYY-MM>.json``.
+Layout: ``{"games": {"<YYYY-MM>-<game>": table}, "league": {"<YYYY-MM>": table}}``.
 """
 from __future__ import annotations
 
@@ -23,13 +23,14 @@ from podcasts.tenp.game_info import normalise
 
 logger = logging.getLogger(__name__)
 
+SCORES_FILE = Path(__file__).with_name("scores.json")
 SCORES_URL = "https://www.tenpencearcade.com/p/high-scores/"
 HTTP_TIMEOUT = (10, 30)
 MIN_REFETCH_SECONDS = 6 * 3600   # cron runs twice a day; one look at the live page per run is plenty
 _MONTHS = {m: i for i, m in enumerate(
     ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER",
      "OCTOBER", "NOVEMBER", "DECEMBER"], start=1)}
-_HEADING = re.compile(r"^(?P<name>.+?)\s+(?P<kind>HIGH TABLE|HIGH SCORES|LEAGUE TABLE)\s*(?P<month>[A-Z]+\s+\d{4})?\s*$", re.I)
+_HEADING = re.compile(r"^(?P<name>.+?)\s+(?P<kind>HIGH SCORE TABLE|HIGH TABLE|HIGH SCORES|LEAGUE CHAMPIONS TABLE|LEAGUE TABLE)\s*(?P<month>(?:[A-Z]+\s+)?\d{4})?\s*$", re.I)
 
 
 def scores_dir() -> Path:
@@ -39,10 +40,12 @@ def scores_dir() -> Path:
 
 
 def _month_key(label: str | None, fallback: datetime) -> str:
-    if label:
-        month, year = label.upper().split()
-        if month in _MONTHS:
-            return f"{int(year):04d}-{_MONTHS[month]:02d}"
+    """'DECEMBER 2026' -> '2026-12'. A year on its own takes the fallback's month, or December if that has passed."""
+    words = (label or "").upper().split()
+    if len(words) == 2 and words[0] in _MONTHS:
+        return f"{int(words[1]):04d}-{_MONTHS[words[0]]:02d}"
+    if len(words) == 1 and int(words[0]) != fallback.year:
+        return f"{words[0]}-12"
     return fallback.strftime("%Y-%m")
 
 
@@ -70,12 +73,15 @@ def parse_tables(page_html: str, now: datetime | None = None) -> list[dict]:
             continue
         if not match:
             continue
-        league = match.group("kind").upper() == "LEAGUE TABLE"
+        league = "LEAGUE" in match.group("kind").upper()
         columns = rows[1][:4]
         body = [r for r in rows[2:] if len(r) >= 4]
         if not league and len(rows[1]) == 3:     # older layout: PLAYER / POINTS / SCORE, no position column
             columns = ["POS"] + rows[1][:3]
             body = [[_ordinal(i + 1)] + r[:3] for i, r in enumerate(r for r in rows[2:] if len(r) >= 3)]
+        if league and [c.upper() for c in columns[:2]] == ["PLAYER", "POSITION"]:   # newer layout: swap to position first
+            columns = ["POS", columns[0], *columns[2:]]
+            body = [[r[1], r[0], *r[2:]] for r in body]
         if not body:
             continue
         tables.append({
@@ -85,19 +91,45 @@ def parse_tables(page_html: str, now: datetime | None = None) -> list[dict]:
             "columns": columns,
             "rows": [r[:4] for r in body],
         })
+    # A league headed with only a year runs up to the month of the game table beside it.
+    game = next((t for t in tables if t["kind"] == "game"), None)
+    for table in tables:
+        if table["kind"] == "league" and game and table["month"] == now.strftime("%Y-%m"):
+            table["month"] = game["month"]
     return tables
 
 
-def _path_for(table: dict) -> Path:
+def load_scores() -> dict:
+    """The whole score file; empty sections if it does not exist yet. A damaged file raises, so it is never overwritten."""
+    if not SCORES_FILE.exists():
+        return {"games": {}, "league": {}}
+    return json.loads(SCORES_FILE.read_text(encoding="utf-8"))
+
+
+def table_key(table: dict) -> tuple[str, str]:
+    """(section, key) where a table lives in the score file."""
     if table["kind"] == "league":
-        return scores_dir() / f"league-{table['month']}.json"
-    return scores_dir() / f"game-{table['month']}-{normalise(table['name'])}.json"
+        return "league", table["month"]
+    return "games", f"{table['month']}-{normalise(table['name'])}"
 
 
-def _write(path: Path, data: dict) -> None:
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(path)
+def save_scores(data: dict) -> None:
+    """Write the score file, sorted, with one player per line so changes are easy to read in git."""
+    def dump(value: object) -> str:
+        return json.dumps(value, ensure_ascii=False)
+
+    sections = []
+    for section in ("games", "league"):
+        entries = []
+        for key, table in sorted(data.get(section, {}).items()):
+            fields = [f"   {dump(k)}: {dump(v)}" for k, v in table.items() if k != "rows"]
+            rows = ",\n".join(f"    {dump(row)}" for row in table["rows"])
+            fields.append(f'   "rows": [\n{rows}\n   ]')
+            entries.append(f"  {dump(key)}: {{\n" + ",\n".join(fields) + "\n  }")
+        sections.append(f" {dump(section)}: {{\n" + ",\n".join(entries) + "\n }")
+    tmp = SCORES_FILE.with_suffix(".tmp")
+    tmp.write_text("{\n" + ",\n".join(sections) + "\n}\n", encoding="utf-8")
+    tmp.replace(SCORES_FILE)
 
 
 def snapshot_scores(page_html: str | None = None, force: bool = False) -> int:
@@ -114,18 +146,25 @@ def snapshot_scores(page_html: str | None = None, force: bool = False) -> int:
             return 0
         page_html = response.text
         stamp.touch()
+    tables = parse_tables(page_html)
+    for kind in ("game", "league"):
+        if not any(t["kind"] == kind for t in tables):
+            logger.warning("No %s table recognised on the high-score page; has its layout or heading changed?", kind)
+    data = load_scores()
     written = 0
-    for table in parse_tables(page_html):
-        path = _path_for(table)
-        if path.exists() and json.loads(path.read_text(encoding="utf-8")).get("rows") == table["rows"]:
+    for table in tables:
+        section, key = table_key(table)
+        if data[section].get(key, {}).get("rows") == table["rows"]:
             continue
-        _write(path, table)
+        data[section][key] = table
         written += 1
         logger.info("Saved %s scores for %s %s (%s rows)", table["kind"], table["name"], table["month"], len(table["rows"]))
+    if written:
+        save_scores(data)
     return written
 
 
-# Typos on the website's tables, corrected when a saved table is read (the saved files stay as fetched).
+# Typos on the website's tables, corrected when a saved table is read (the the score file keeps them as fetched).
 NAME_FIXES = {"Mitsoma (Stephen Bell)": "Mitsoyama (Stephen Bell)"}
 
 
@@ -135,11 +174,10 @@ def get_game_scores(game_title: str, month: str | None = None) -> dict | None:
     With ``month`` ("YYYY-MM") only that month's table is returned, so a game covered twice gets the right
     one each time. Without it, the latest table is returned.
     """
-    key = normalise(game_title)
-    for path in sorted(scores_dir().glob("game-*.json"), reverse=True):
-        _, year, mon, table_key = path.stem.split("-", 3)
-        if table_key == key and (month is None or f"{year}-{mon}" == month):
-            table = json.loads(path.read_text(encoding="utf-8"))
+    wanted = normalise(game_title)
+    for key, table in sorted(load_scores()["games"].items(), reverse=True):
+        year, mon, game = key.split("-", 2)
+        if game == wanted and (month is None or f"{year}-{mon}" == month):
             for row in table["rows"]:
                 row[1] = NAME_FIXES.get(row[1], row[1])
             return table
@@ -148,5 +186,5 @@ def get_game_scores(game_title: str, month: str | None = None) -> dict | None:
 
 def get_league_table() -> dict | None:
     """Most recent saved league table, or None."""
-    files = sorted(scores_dir().glob("league-*.json"), reverse=True)
-    return json.loads(files[0].read_text(encoding="utf-8")) if files else None
+    league = load_scores()["league"]
+    return league[max(league)] if league else None

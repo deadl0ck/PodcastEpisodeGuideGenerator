@@ -372,6 +372,8 @@ class TenPExtraPagesRenderer:
                 c.setFillColor(d.MUTED)
                 c.setFont(d.FONT, 8.5)
                 c.drawCentredString(cx, y - 33, f"{entry['points']} pts from {entry['games']} games")
+                if d.is_host(entry["name"]):
+                    d.host_box(c, cx - cell_w / 2 + 3, y - 40, cell_w - 6, 33)
             y -= row_h
         if years and years[0] == str(datetime.now().year):
             c.setFillColor(d.MUTED)

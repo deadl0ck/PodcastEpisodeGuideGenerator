@@ -4,7 +4,7 @@
     .venv/bin/python scripts/import_league_xlsx.py path/to/workbook.xlsx [--write]
 
 * Writes ``podcasts/tenp/winners.json`` (top three per season, committed) with --write.
-* Writes a per-game score table into ``.cache/10P/scores`` for every 2025/2026 game that has no table there yet
+* Writes a per-game score table into ``podcasts/tenp/scores.json`` for every 2025/2026 game that has no table there yet
   (source "workbook"). Tables from the website or archive.org are never overwritten; differences are reported.
 * Player comments are ignored on purpose.
 Without --write nothing is changed and the report is printed only.
@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from cache_paths import get_podcast_cache_root  # noqa: E402
 from podcasts.tenp.game_info import normalise  # noqa: E402
 from podcasts.tenp.league_xlsx import Workbook, game_tables, points_tables, season_podiums  # noqa: E402
-from podcasts.tenp.scores_snapshot import _ordinal, scores_dir  # noqa: E402
+from podcasts.tenp.scores_snapshot import _ordinal, load_scores, save_scores  # noqa: E402
 
 SHEETS = ("LEAGUE2025 (allGames)", "MAIN")
 
@@ -67,7 +67,8 @@ def main() -> int:
     write = "--write" in sys.argv
     book = Workbook(sys.argv[1])
     months = _months()
-    folder = scores_dir()
+    data = load_scores()
+    saved = data["games"]
     added = same = differ = 0
     for sheet in SHEETS:
         for name, entries in game_tables(book, sheet).items():
@@ -77,10 +78,10 @@ def main() -> int:
                 print(f"skip {name}: no matching episode")
                 continue
             month, title = hit
-            path = folder / f"game-{month}-{normalise(title)}.json"
+            slot = f"{month}-{normalise(title)}"
             rows = [[_ordinal(i), p, str(pts), f"{score:,}"] for i, (p, pts, score) in enumerate(entries, 1)]
-            if path.exists():
-                old = json.loads(path.read_text(encoding="utf-8"))
+            if slot in saved:
+                old = saved[slot]
                 theirs = {_norm_player(r[1]): (r[2], r[3]) for r in old["rows"]}
                 ours = {_norm_player(r[1]): (r[2], r[3]) for r in rows}
                 pairs = _pair_players(theirs, ours)
@@ -93,19 +94,19 @@ def main() -> int:
                     same += 1
                 continue
             added += 1
-            print(f"{'write' if write else 'would write'} {path.name} ({len(rows)} players)")
+            print(f"{'write' if write else 'would write'} {slot} ({len(rows)} players)")
             if write:
                 table = {"kind": "game", "name": title.upper(), "month": month,
                          "columns": ["POS", "NAME", "POINTS", "SCORE"], "rows": rows, "source": "workbook"}
-                path.write_text(json.dumps(table, indent=1, ensure_ascii=False), encoding="utf-8")
+                saved[slot] = table
     for name, entries in points_tables(book).items():      # 2024: points only, scores were not kept
         key = normalise(name)
         hit = next((v for k, v in months.items() if k == key or k.endswith(key) or key.endswith(k)), None)
         if not hit or not entries:
             continue
         month, title = hit
-        path = folder / f"game-{month}-{normalise(title)}.json"
-        if path.exists():
+        slot = f"{month}-{normalise(title)}"
+        if slot in saved:
             continue
         rows, last, rank = [], None, 0
         for i, (p, pts) in enumerate(entries, 1):
@@ -114,14 +115,15 @@ def main() -> int:
             tied = sum(1 for _, q in entries if q == pts) > 1
             rows.append([_ordinal(rank) + ("=" if tied else ""), p, str(pts), "Not Available"])
         added += 1
-        print(f"{'write' if write else 'would write'} {path.name} ({len(rows)} players, points only)")
+        print(f"{'write' if write else 'would write'} {slot} ({len(rows)} players, points only)")
         if write:
             table = {"kind": "game", "name": title.upper(), "month": month, "columns": ["POS", "NAME", "POINTS", "SCORE"],
                      "rows": rows, "source": "workbook-points"}
-            path.write_text(json.dumps(table, indent=1, ensure_ascii=False), encoding="utf-8")
+            saved[slot] = table
     print(f"tables: {added} new, {same} identical to saved, {differ} differ")
     podiums = season_podiums(book)
     if write:
+        save_scores(data)
         (ROOT / "podcasts/tenp/winners.json").write_text(json.dumps(podiums, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print("wrote podcasts/tenp/winners.json")
     return 0
