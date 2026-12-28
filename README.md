@@ -588,6 +588,10 @@ Cover images are scraped from [zzap64.co.uk](https://www.zzap64.co.uk/) and cach
 
 ---
 
+## RA aired date and duration
+
+`podcasts/ra/details.py` takes the date from the episode page address and the duration from the libsyn feed (else from the MP3 header). Durations are cached in `.cache/RA/details.json`; missing ones are retried each run.
+
 ## Ten Pence AI Extraction
 
 Ten Pence uses AI only for next-month-game extraction, and only when there is no override/cached value. A regex reads the "Next Show's Game" / "Next Ten Pence League Game" block first, so the AI is rarely needed.

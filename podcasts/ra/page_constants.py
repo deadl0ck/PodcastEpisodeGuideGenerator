@@ -57,3 +57,4 @@ EPISODE_WEB_LINK_LABEL_Y = 29.2 - 24
 
 def ensure_cache_dirs() -> None:
     ensure_podcast_cache_dirs(RA_PROVIDER_KEY)
+DETAILS_Y = 29.2 - 25   # aired date and duration, between the two "click" hints

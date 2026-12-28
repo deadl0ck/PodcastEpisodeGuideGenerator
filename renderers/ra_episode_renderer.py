@@ -14,6 +14,7 @@ from podcasts.common.page_constants import (
 )
 from podcasts.ra.page_constants import (
     DESCRIPTION_Y,
+    DETAILS_Y,
     EPISODE_FONT_COLOUR,
     EPISODE_FONT_SIZE,
     EPISODE_IMAGE_HEIGHT,
@@ -54,6 +55,16 @@ class RAEpisodeRenderer(BaseEpisodeRenderer):
             EPISODE_FONT_SIZE,
             EPISODE_FONT_COLOUR,
         )
+        details = [f"{label}: {value}" for label, value in (("Aired", episode.published_display),
+                                                            ("Duration", getattr(episode, "duration", ""))) if value]
+        if details:
+            writer.write_text_to_page_centered_x(
+                "     ".join(details),
+                DETAILS_Y * cm,
+                SUB_HEADING_FONT,
+                SUB_HEADING_FONT_SIZE,
+                EPISODE_FONT_COLOUR,
+            )
         writer.write_text_to_page_centered_x(
             "(Click image below to jump to episode MP3)",
             LISTEN_LABEL_Y * cm,
